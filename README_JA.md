@@ -10,26 +10,20 @@ Open Agent Memory Benchmark（OAMB）は、Open Agent Memory（OAM）の独立�
 
 ### LongMemEval S
 
-**LME-500 で OAM は 95.2% の精度を記録し、Hindsight が公開した Agent Memory Benchmark（AMB）実行より保存済み整形コンテキストのトークン数が 73.63% 少ない結果です。** [Hindsight の固定版 LME-500 結果](https://github.com/vectorize-io/agent-memory-benchmark/blob/7021c59c3497d1dd08d61f12fa4629be983fcfb1/outputs/longmemeval/hindsight/rag/s.json.gz)
+**OAM は LME-500 で 476/500 問（95.2%）に正解し、コンテキスト上限は 8,000 トークン、平均は 7,989.54 トークンでした。** Fast 検索は PostgreSQL の全文検索（FTS）で候補を抽出し、BM25 と検索語の近接度（cover density）で順位付けします。以前の 18k 評価より平均コンテキストが **29.8%** 減少しました。[評価と各問のスコア](eval_results/lme500-20261122/README.md)
 
-| LongMemEval S、全 500 問 | OAM | Hindsight（AMB の記録済み結果） |
+| LongMemEval S、全 500 問 | OAM Fast FTS+BM25（8k） | Hindsight（AMB の記録済み結果） |
 | --- | --- | --- |
 | 正解と判定された回答 | **476/500（95.2%）** | 473/500（94.6%） |
-| 保存済み整形コンテキストの平均、`o200k_base` | **11,373.58トークン**、497 件 | 43,124.55トークン、500 件 |
+| 保存済み整形コンテキストの平均、`o200k_base` | **7,989.54 トークン** | 43,124.55 トークン |
 | 回答モデル | MiniMax M3.1 Flash | Gemini 3.1 Pro Preview |
 | 判定モデル | MiniMax M3.1 Flash | Gemini 2.5 Flash Lite |
 
-**LME-500：Hindsight との公平な比較のため、同じ質問・参照回答と、バイト単位で同一の回答・判定プロンプトテンプレートを使用。** OAM は [Hindsight の公開 AMB 参照リビジョン](eval_results/lme500-20261117/README.md#2-evaluated-source-and-retrieval-settings)の回答・カテゴリー別判定プロンプトテンプレートをバイト単位でそのまま再利用し、同じ 500 問と固定参照回答を使用して、回答指示と判定基準を揃えています。
-
-OAM の記録済みスコアは **0.6 ポイント高い**結果です。最新の評価では L1 メモリと normal 検索を使い、**検索コンテキスト上限は 18,000トークン**です。参照回答に疑義がある 3 問も元の 500 問の分母に不正解として残しています。
-
-回答・判定モデルとメモリ処理が異なるため、スコアは記録済みシステム全体の性能を比較しています。コンテキスト数は保存済み整形テキストの計測値です。Hindsight の AMB 回答テンプレートは raw recall JSON を使用できますが、公開成果物にはこのフィールドが含まれていません。[トークンの再集計と比較条件](eval_results/lme500-20261117/README.md#3-context-latency-and-recorded-hindsight-comparison)。
+両評価は同じ 500 問と固定の参照回答を使用し、Agent Memory Benchmark（AMB）の回答・カテゴリー別判定テンプレートを使っています。OAM のスコアは **0.6 ポイント高く**、保存済み整形コンテキストのトークン数は **81.47% 少なく**なりました。回答・判定モデルとメモリ処理はそれぞれ異なります。Hindsight の公開データには計数に使った整形コンテキストがあり、回答テンプレートは利用可能な場合に検索結果の生 JSON を使用できます。[比較条件](eval_results/lme500-20261122/README.md#3-published-hindsight-comparison)
 
 回答・判定モデルを再実行すると、スコアが変わることがあります。[同じ入力を使った MiniMax の実例](eval_results/model-variability-20261118/README.md)では、一方の回答は正解、もう一方は不正解でした。これは観測された変動の例であり、その発生頻度を示すものではありません。
 
-最新の 95.2% は保存済み証拠として公開しています。現在のネイティブ LME 実行は別の fast 検索・プロンプト方式であり、モデル名だけを変更しても最新結果の再現にはなりません。MiniMax の公式価格は入力 USD 0.15/百万トークン、出力 USD 0.60/百万トークンです。今回の Tencent Cloud AI 請求額の照合結果ではありません。[公式価格](https://platform.minimax.io/docs/pricing/overview)。
-
-[LME-500 のオフラインレポート](eval_results/lme500-20261117/report.html)を閲覧できます。
+8k の結果は保存済み OAM インデックスを使う評価用アダプターで得られました。下記のネイティブ実行手順は独自の採点テンプレートを使います。[評価設定](eval_results/lme500-20261122/README.md#1-retrieval-and-scoring)
 
 ### BEAM-10M
 
@@ -75,15 +69,15 @@ BEAM は、回答の差し控え、矛盾の解消、イベント順序、情報
 
 比較ワークフローでは `./precheck.sh` が LongMemEval をダウンロードします。単独で `./scripts/download/longmemeval.sh` を実行することもできます。`./scripts/download/beam10m.sh` は、固定された公式 BEAM-10M Parquet シャードをダウンロードし、評価時と同じ JSON シリアライズと SHA-256 で `datasets/beam/10m.json` をエクスポートします。両ヘルパーは、既存ファイルが一致しなければ保持したまま拒否します。ダウンロードしたデータセットは Git に含めません。[データセットの出典](DATASETS.md)を参照してください。
 
-[ネイティブ OAM ガイド](docs/native-oam.md)で隔離されたデプロイを準備し、`./precheck.sh --oam`、`./run.sh --oam` の順にいずれかの全データセットを実行します。両データセット用の合成診断設定もあります。新規実行は評価した OAM のリビジョンと設定を記録します。[LME-500](eval_results/lme500-20261117/README.md) と [BEAM-10M](eval_results/beam10m-20261119/README.md) のレポートには公開スコアの測定に使用した設定を記載しています。
+[ネイティブ OAM ガイド](docs/native-oam.md)で隔離されたデプロイを準備し、`./precheck.sh --oam`、`./run.sh --oam` の順にいずれかの全データセットを実行します。両データセット用の合成診断設定もあります。新規実行は評価した OAM のリビジョンと設定を記録します。[LME-500](eval_results/lme500-20261122/README.md) と [BEAM-10M](eval_results/beam10m-20261119/README.md) のレポートには公開スコアの測定に使用した設定を記載しています。
 
 ## プロバイダーのバージョン
 
-OAMB は最新 LME 結果の **OAM 最終 main ソース**を固定します。ほかのプロバイダーの固定版は別の LME-60 ワークフロー用で、AMB の Hindsight 473/500 サーバー版を示すものではありません。
+次の OAM リビジョンはネイティブ評価で使う開発イメージ用です。ほかのプロバイダーの固定版は別の LME-60 ワークフローで使用します。
 
 | プロバイダー | リリース | ソースコミット |
 |---|---|---|
-| Open Agent Memory（OAM） | **main ソース（製品メタデータ 0.0.3）** | `38bd45d82f24aa33932a7d4b7afdf6ee27585f72` |
+| Open Agent Memory（OAM） | **main ソース（製品メタデータ 0.2.0）** | `b1c5a4e540d7561d6bf422a75f6a3ef8de404528` |
 | Hindsight | [0.9.2](https://github.com/vectorize-io/hindsight/releases/tag/v0.9.2) | [`ebad478240d3171bb88201ececda5e8d9883d22d`](https://github.com/vectorize-io/hindsight/commit/ebad478240d3171bb88201ececda5e8d9883d22d) |
 | Mem0 | [2.0.19](https://github.com/mem0ai/mem0/releases/tag/v2.0.19) | [`dc82354e143c2581d505d581a00286d6ef8c3605`](https://github.com/mem0ai/mem0/commit/dc82354e143c2581d505d581a00286d6ef8c3605) |
 | OpenViking | [0.4.19](https://github.com/volcengine/OpenViking/releases/tag/v0.4.19) | [`f3afef11637f2d7c11e4b1f36ed2f90630737cdc`](https://github.com/volcengine/OpenViking/commit/f3afef11637f2d7c11e4b1f36ed2f90630737cdc) |
@@ -95,8 +89,8 @@ OAMB は最新 LME 結果の **OAM 最終 main ソース**を固定します。�
 最終 main コミットを含む OAM チェックアウトから開発イメージをビルドします。
 
 ```bash
-./provider-services/oam/build-image.sh /path/to/open-agent-memory 38bd45d82f24aa33932a7d4b7afdf6ee27585f72
-docker run --rm oamb/oam:source-38bd45d82f24 --version
+./provider-services/oam/build-image.sh /path/to/open-agent-memory b1c5a4e540d7561d6bf422a75f6a3ef8de404528
+docker run --rm oamb/oam:source-b1c5a4e540d7 --version
 ```
 
 ビルドはコミット済みソースと OAM ロックファイルを使用し、ローカルの未コミットファイルを含めません。作成されるローカルイメージは開発スナップショットであり、公開リリースイメージではありません。動作する OAM デプロイには、隔離された PostgreSQL データベース、適切な認証情報、設定済みのモデルサービスも必要です。[ネイティブ OAM の設定・実行ガイド](docs/native-oam.md)で、隔離された PostgreSQL/API/worker の準備、入力とモデルのバインド確認、チェックポイント、再開手順を確認してください。
@@ -137,7 +131,7 @@ LME 回答には [DeepSeek Flash max](configs/oam-lme500.yml) または [MiniMax
 
 ## クイックスタート：LME-60 比較
 
-以下のコマンドは副次的なプロバイダー比較を開始します。主目的の全データセット OAM 評価には、[上記のネイティブ評価ワークフロー](#lme-500-と-beam-10m-で-oam-を評価する)を使用してください。保存済みの [LME-500](eval_results/lme500-20261117/README.md) と [BEAM-10M](eval_results/beam10m-20261119/README.md) 評価の閲覧にセットアップは不要です。
+以下のコマンドは副次的なプロバイダー比較を開始します。主目的の全データセット OAM 評価には、[上記のネイティブ評価ワークフロー](#lme-500-と-beam-10m-で-oam-を評価する)を使用してください。保存済みの [LME-500](eval_results/lme500-20261122/README.md) と [BEAM-10M](eval_results/beam10m-20261119/README.md) 評価の閲覧にセットアップは不要です。
 
 
 Git、Python 3.11 以降、`uv`、Compose 対応の Docker、`curl`、`jq`、`shasum`、および OpenAI 互換モデルエンドポイントの認証情報が必要です。準備と評価では課金対象のモデル呼び出しが発生する場合があります。処理は隔離されたプロバイダー状態を作成し、既存のプロバイダー/データベースデータを保持します。

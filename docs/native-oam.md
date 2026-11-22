@@ -2,7 +2,7 @@
 
 ## Overview
 
-The latest [476/500 at 18k saved-evidence campaign](../eval_results/lme500-20261117/README.md) pins final OAM main `38bd45d82f24aa33932a7d4b7afdf6ee27585f72` and uses normal recall with exact AMB 7021 prompts and MiniMax native adaptive for both roles. The executable native profiles below remain separate fast-recall/earlier-prompt LME profiles. Changing model settings alone does not reproduce the latest campaign.
+The current [LME-500 result](../eval_results/lme500-20261122/README.md) is **476/500 with an 8,000-token context limit**. It used a benchmark adapter for Fast FTS+BM25 against retained indexes, AMB 7021 prompts, and MiniMax native adaptive for answering and judging. The executable native profiles below use their own prompt templates and the committed OAM source identified in the image build command.
 
 OAMB is OAM's standalone evaluation repository. Its native workflows run chronological interaction ingestion, operation polling, non-generative retrieval, answering and judging through the public `./precheck.sh` → `./run.sh` interface. They require Docker, Compose, Python 3.11+, `uv`, an OAM image and configured model endpoints. No product checkout, private runner or provider SDK is imported during evaluation. A separate PostgreSQL volume, API and worker belong to each deployment.
 
@@ -12,6 +12,8 @@ OAMB is OAM's standalone evaluation repository. Its native workflows run chronol
 | BEAM-10M | Normal | Dedicated `large` | One owner per conversation, reused by its questions | Mean of independent 0, 0.5 or 1 rubric-item scores |
 
 Both profiles disable Insights, Profile and the planner and use low extraction reasoning. The full LME profiles are [MiniMax native adaptive](../configs/oam-lme500-minimax-native-adaptive.yml), the earlier same-context comparison profile, and [DeepSeek max](../configs/oam-lme500.yml), the secondary profile. [BEAM-10M](../configs/oam-beam10m.yml) uses DeepSeek max answers and high judges; recorded BEAM measurements retain their original settings. The small [LME diagnostic](../configs/oam-lme500-smoke.yml) and [BEAM diagnostic](../configs/oam-beam10m-smoke.yml) use original synthetic fixtures; their results establish execution, not benchmark accuracy.
+
+Recall requests inherit the image’s preset settings. The pinned OAM source uses `user_fact_exchange` for Fast recall (LME) and `off` for Normal recall (BEAM), with default context caps of 18,000 and 24,000 tokens respectively. The image ranks ordinary lexical matches with BM25 plus cover density.
 
 The reproduction target is the published evaluation procedure with the same models and scores close to the published results, allowing model variability and disclosed OAM version changes. The workflow includes the recorded LME templates and BEAM answer/nugget prompts, BEAM's structured JSON answer format and document-context metadata. Each profile scores one configured answer per question ID. It preserves conversation turns, roles, source dates, original questions and provider-returned context. Current OAM owns its extraction prompts, tokenizer and index behavior; record the evaluated revision and configuration. Keep new measurements separate from the saved [LME](../eval_results/lme500/README.md) and [BEAM](../eval_results/beam10m/README.md) campaigns. See [prompt provenance](../prompt-packs/README.md) and [the mainflow](designs/native-oam-reproduction.md).
 
@@ -24,7 +26,7 @@ Install the locked dependencies and build the development image from committed O
 ```bash
 export PYTHONPATH="$PWD/src${PYTHONPATH:+:$PYTHONPATH}"
 uv sync --locked --group download
-./provider-services/oam/build-image.sh /path/to/open-agent-memory 38bd45d82f24aa33932a7d4b7afdf6ee27585f72
+./provider-services/oam/build-image.sh /path/to/open-agent-memory b1c5a4e540d7561d6bf422a75f6a3ef8de404528
 cp .env.oam.example .env.oam
 chmod 600 .env.oam
 ```
@@ -44,7 +46,7 @@ Use a fresh output directory and Compose project name. The setup helper rejects 
 ```bash
 uv run --locked python provider-services/oam/start.py \
   --dataset lme500 --env-file .env.oam \
-  --image oamb/oam:source-38bd45d82f24 \
+  --image oamb/oam:source-b1c5a4e540d7 \
   --project oamb-native-lme-example \
   --output outputs/oam-services/lme-example
 

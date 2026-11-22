@@ -10,26 +10,20 @@ Open Agent Memory Benchmark (OAMB) is the standalone evaluation repository for O
 
 ### LongMemEval S
 
-**On LME-500, OAM records 95.2% accuracy with 73.63% fewer saved formatted context tokens** than Hindsight's published Agent Memory Benchmark (AMB) run. [Hindsight's pinned LME-500 result](https://github.com/vectorize-io/agent-memory-benchmark/blob/7021c59c3497d1dd08d61f12fa4629be983fcfb1/outputs/longmemeval/hindsight/rag/s.json.gz)
+**OAM scored 476/500 (95.2%) on LME-500 with an 8,000-token context limit and a mean context of 7,989.54 tokens.** Fast recall uses PostgreSQL full-text search (FTS) for matching and ranks those matches with BM25 plus cover density, which rewards nearby query terms. Mean context fell **29.8%** from the earlier 18k run. [Evaluation and per-question scores](eval_results/lme500-20261122/README.md)
 
-| LongMemEval S, full 500-question selection | OAM | Hindsight (recorded AMB result) |
+| LongMemEval S, full 500-question selection | OAM Fast FTS+BM25 (8k) | Hindsight (recorded AMB result) |
 | --- | --- | --- |
 | Accepted answers | **476/500 (95.2%)** | 473/500 (94.6%) |
-| Mean saved formatted context, `o200k_base` | **11,373.58 tokens** across 497 contexts | 43,124.55 tokens across 500 contexts |
+| Mean saved formatted context, `o200k_base` | **7,989.54 tokens** | 43,124.55 tokens |
 | Answer model | MiniMax M3.1 Flash | Gemini 3.1 Pro Preview |
 | Judge model | MiniMax M3.1 Flash | Gemini 2.5 Flash Lite |
 
-**LME-500: same questions, same gold answers and byte-identical answer/judge prompt templates as Hindsight for a fair comparison.** OAM reuses the answer and category-specific judge prompt templates from [Hindsight's published AMB reference](eval_results/lme500-20261117/README.md#2-evaluated-source-and-retrieval-settings) byte for byte, alongside the same 500 questions and fixed gold answers. This keeps answer instructions and grading criteria aligned.
-
-OAM's recorded score is **0.6 percentage points higher**. The latest evaluation uses L1 memory and normal recall, with an **18,000-token retrieval-context limit**. Three disputed-gold cases remain incorrect in the unchanged 500-question denominator.
-
-Answer/judge models and memory pipelines differ, so the scores compare the recorded end-to-end systems. Context counts measure saved formatted text. Hindsight's AMB answer template can use raw recall JSON, which the public artifact omits. [Token recount and comparison details](eval_results/lme500-20261117/README.md#3-context-latency-and-recorded-hindsight-comparison).
+Both runs use the same 500 questions, fixed gold answers, and answer and category-judge templates from Agent Memory Benchmark (AMB). OAM scored **0.6 percentage points higher** with **81.47% fewer saved formatted context tokens**. The answer and judge models and memory pipelines differ. Hindsight's archive supplies formatted context for counting, and its answer template can use raw recall JSON when available. [Comparison details](eval_results/lme500-20261122/README.md#3-published-hindsight-comparison)
 
 Scores can vary when answer and judge models are rerun. In a [same-input MiniMax example](eval_results/model-variability-20261118/README.md), one answer was correct and another was incorrect; this illustrates observed variability, not its frequency.
 
-The latest 95.2% campaign is published as saved evidence; the current native LME execution profile uses a separate fast-recall/prompt protocol and does not reproduce it by changing model names alone. MiniMax lists USD 0.15/M input and USD 0.60/M output tokens; these vendor prices are not a reconciled Tencent Cloud AI campaign bill. [Official pricing](https://platform.minimax.io/docs/pricing/overview).
-
-Inspect the [LME-500 offline report](eval_results/lme500-20261117/report.html).
+The 8k result comes from a benchmark adapter using retained OAM indexes. The native workflow below uses its own scoring templates. [Evaluation settings](eval_results/lme500-20261122/README.md#1-retrieval-and-scoring)
 
 ### BEAM-10M
 
@@ -75,15 +69,15 @@ BEAM covers abstention, contradiction resolution, event ordering, information ex
 
 LongMemEval is downloaded by `./precheck.sh` for the comparison workflow, or separately with `./scripts/download/longmemeval.sh`. Run `./scripts/download/beam10m.sh` to download the pinned official BEAM-10M Parquet shards and export `datasets/beam/10m.json` with the campaign's exact JSON serialization and SHA-256. Both helpers preserve existing mismatched files and reject them. Downloaded datasets remain outside Git; see [dataset provenance](DATASETS.md).
 
-Use the [native OAM guide](docs/native-oam.md) to prepare an isolated deployment and run either full dataset through `./precheck.sh --oam` followed by `./run.sh --oam`. Synthetic diagnostic configurations are provided for both datasets. New runs record the evaluated OAM revision and settings. The saved [LME-500](eval_results/lme500-20261117/README.md) and [BEAM-10M](eval_results/beam10m-20261119/README.md) reports identify the settings used for the published scores.
+Use the [native OAM guide](docs/native-oam.md) to prepare an isolated deployment and run either full dataset through `./precheck.sh --oam` followed by `./run.sh --oam`. Synthetic diagnostic configurations are provided for both datasets. New runs record the evaluated OAM revision and settings. The saved [LME-500](eval_results/lme500-20261122/README.md) and [BEAM-10M](eval_results/beam10m-20261119/README.md) reports identify the settings used for the published scores.
 
 ## Provider versions
 
-OAMB pins the **final OAM main source** for the latest LME result. Comparison-provider pins below belong to the separate LME-60 workflow; they do not identify the AMB Hindsight 473/500 server.
+The OAM pin below is for the native development-image workflow. The comparison-provider pins are for the separate LME-60 workflow.
 
 | Provider | Release | Source commit |
 |---|---|---|
-| Open Agent Memory (OAM) | Main source (0.0.3 product metadata) | `38bd45d82f24aa33932a7d4b7afdf6ee27585f72` |
+| Open Agent Memory (OAM) | Main source (0.2.0 product metadata) | `b1c5a4e540d7561d6bf422a75f6a3ef8de404528` |
 | Hindsight | [0.9.2](https://github.com/vectorize-io/hindsight/releases/tag/v0.9.2) | [`ebad478240d3171bb88201ececda5e8d9883d22d`](https://github.com/vectorize-io/hindsight/commit/ebad478240d3171bb88201ececda5e8d9883d22d) |
 | Mem0 | [2.0.19](https://github.com/mem0ai/mem0/releases/tag/v2.0.19) | [`dc82354e143c2581d505d581a00286d6ef8c3605`](https://github.com/mem0ai/mem0/commit/dc82354e143c2581d505d581a00286d6ef8c3605) |
 | OpenViking | [0.4.19](https://github.com/volcengine/OpenViking/releases/tag/v0.4.19) | [`f3afef11637f2d7c11e4b1f36ed2f90630737cdc`](https://github.com/volcengine/OpenViking/commit/f3afef11637f2d7c11e4b1f36ed2f90630737cdc) |
@@ -95,8 +89,8 @@ OAMB pins the **final OAM main source** for the latest LME result. Comparison-pr
 Build the OAM development image from a checkout containing the exact final main commit:
 
 ```bash
-./provider-services/oam/build-image.sh /path/to/open-agent-memory 38bd45d82f24aa33932a7d4b7afdf6ee27585f72
-docker run --rm oamb/oam:source-38bd45d82f24 --version
+./provider-services/oam/build-image.sh /path/to/open-agent-memory b1c5a4e540d7561d6bf422a75f6a3ef8de404528
+docker run --rm oamb/oam:source-b1c5a4e540d7 --version
 ```
 
 The build uses committed source and the OAM lockfile, excluding local uncommitted files. The resulting local image is a development snapshot, not the published release image. A working OAM deployment still requires an isolated PostgreSQL database, appropriate credentials and configured model services. Use the [native OAM setup and execution guide](docs/native-oam.md) for isolated PostgreSQL/API/worker preparation, input and model binding checks, checkpoints and resume.
@@ -137,7 +131,7 @@ Resume reuses completed answers and judgments and continues unfinished work. Com
 
 ## Quick start: LME-60 comparison
 
-The commands below start the secondary provider comparison. For the primary full-dataset OAM task, use the [native evaluation workflow above](#evaluate-oam-on-lme-500-and-beam-10m). Reading the saved [LME-500](eval_results/lme500-20261117/README.md) and [BEAM-10M](eval_results/beam10m-20261119/README.md) evaluations requires no setup.
+The commands below start the secondary provider comparison. For the primary full-dataset OAM task, use the [native evaluation workflow above](#evaluate-oam-on-lme-500-and-beam-10m). Reading the saved [LME-500](eval_results/lme500-20261122/README.md) and [BEAM-10M](eval_results/beam10m-20261119/README.md) evaluations requires no setup.
 
 You need Git, Python 3.11+, `uv`, Docker with Compose, `curl`, `jq`, `shasum`, and credentials for an OpenAI-compatible model endpoint. Preparation and evaluation can make billable model calls. They create isolated provider state and preserve existing provider/database data.
 

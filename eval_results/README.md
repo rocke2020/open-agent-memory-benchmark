@@ -4,9 +4,9 @@ Published OAMB results are grouped by evaluation workload. OAM evaluation is the
 
 | Workload | Published content |
 | --- | --- |
-| [LongMemEval S, November 17](lme500-20261117/) | OAM 95.2% vs published Hindsight 94.6%, with an [offline report](lme500-20261117/report.html) |
+| [LongMemEval S, November 22](lme500-20261122/) | **476/500 (95.2%)**, Fast FTS+BM25, 8,000-token limit, 7,989.54 mean tokens, with [500 per-question scores](lme500-20261122/scores.csv) |
 | [BEAM-10M, November 19](beam10m-20261119/) | OAM 78.23% vs published Hindsight 64.08% mean rubric credit, with [200 paired outcomes](beam10m-20261119/scores.csv) |
-| [Earlier LME-500](lme500/) | [Offline report](lme500/report.html), recorded settings and compressed per-question evidence |
+| Historical LME-500 | [November 17 Normal FTS, 18k](lme500-20261117/) and [earlier paired run](lme500/), with offline reports and per-question evidence |
 | [Earlier BEAM-10M saved-context replay](beam10m/) | [Offline report](beam10m/report.html) and compressed per-question evidence |
 | [LME-60](lme60/) | Complete saved Hindsight, Mem0 and OpenViking comparison snapshots and offline report |
 
