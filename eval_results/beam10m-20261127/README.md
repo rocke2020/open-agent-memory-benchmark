@@ -1,0 +1,38 @@
+# BEAM-10M evaluation, November 27, 2026
+
+## Overview
+
+OAM scored **85.24% mean rubric credit and 179/200 passes** using Normal retrieval with an experimental, evaluation-only source-recovery guard. The saved answer context averaged **11,972.66 tokens** under a **12,000-token cap**. Ordinary Normal scored **84.49% and 178/200** on the same cohort. BEAM-10M covers 200 questions across ten conversations of about ten million tokens each. Mean rubric credit averages the fractional question scores. A pass requires a score of at least 0.5. [Pinned BEAM-10M dataset](https://huggingface.co/datasets/Mohammadta/BEAM-10M/tree/9b2096193fe74e2837e4713e483351e19817773c)
+
+## 1. Formal result and published baselines
+
+| Result, 200 questions each | Mean rubric credit | Passes | Mean saved answer context, `o200k_base` |
+| --- | ---: | ---: | ---: |
+| OAM Normal with experimental source recovery | **85.24%** | **179/200** | **11,972.66** |
+| Past.dev published result | 85.03% | 179/200 | 10,467.45 |
+| Hindsight published AMB result | 64.08% | 147/200 | 27,373.25 |
+
+OAM used adaptive MiniMax M3.1 Flash for answering and judging. Saved context ranged from **11,220 to 12,000** tokens. The experimental guard could replace optional context with a missing original user passage under the same cap. The run used L1 facts and original passages with L2 and Profile disabled. Low-effort DeepSeek Flash ran extraction. Each of the 20 knowledge-update questions used its benchmark time cutoff. [Pinned Past.dev answer prompts](https://github.com/pastdotdev/benchmarks/blob/b3971de539aac109448f00ca124b023f2a89a7cb/beam/exabase_prompts.py) · [Pinned scorer](https://github.com/pastdotdev/benchmarks/blob/b3971de539aac109448f00ca124b023f2a89a7cb/beam/scoring.py)
+
+Past.dev's published GPT-5.6 Luna run scored **85.03% and 179/200**, so the formal OAM result was **0.21 percentage points higher with the same pass count**. To reproduce the published-run context count, serialize each of the 200 saved `recall` objects as compact JSON with Unicode preserved, then count each string with `tiktoken` 0.14.0 using `o200k_base.encode_ordinary`. This gives 2,093,489 tokens in total and a range of 8,086–16,318. Past.dev's 8,000-token recall setting applies to evidence returned by its hosted service, while the measured answer context includes serialization and metadata. [Published Past.dev summary](https://github.com/pastdotdev/benchmarks/blob/b3971de539aac109448f00ca124b023f2a89a7cb/beam/results/10m/summary.json) · [Saved Past.dev rows](https://github.com/pastdotdev/benchmarks/blob/b3971de539aac109448f00ca124b023f2a89a7cb/beam/results/10m/results.jsonl) · [Context serialization](https://github.com/pastdotdev/benchmarks/blob/b3971de539aac109448f00ca124b023f2a89a7cb/beam/run.py)
+
+The accepted OAM judgment awarded half credit on one question whose answer mentioned the expected value alongside a different conclusion. Removing that half credit in a sensitivity check gives **84.99% and 179/200**.
+
+Against Hindsight's historical Agent Memory Benchmark (AMB) result, OAM scored **21.16 percentage points higher, passed 32 more questions, and used 56.26% fewer saved context tokens on average**. This comparison spans different prompts, answer and judge models, and memory pipelines. Hindsight used Gemini 3.1 Pro Preview for answering and Gemini 2.5 Flash Lite for judging. [Pinned Hindsight archive](https://raw.githubusercontent.com/vectorize-io/agent-memory-benchmark/5d5e8dbe56f140ad982ae61cbd73f43e100de706/outputs/beam/hindsight/single-query/10m.json.gz) · [November 19 Hindsight comparison and per-question counts](../beam10m-20261119/README.md)
+
+## 2. Matched Past.dev replay
+
+Both arms used the same 200 questions, pinned Past.dev prompts, rubrics and scorer, adaptive MiniMax M3.1 Flash for answers and judges, and a 12,000-token answer-context cap. The Past.dev arm replayed saved recall, keeping the longest prefix of complete ranked records whose serialized context fit the cap. [Pinned scorer](https://github.com/pastdotdev/benchmarks/blob/b3971de539aac109448f00ca124b023f2a89a7cb/beam/scoring.py) · [Archived recall rows](https://github.com/pastdotdev/benchmarks/blob/b3971de539aac109448f00ca124b023f2a89a7cb/beam/results/10m/results.jsonl)
+
+| Matched replay | Mean rubric credit | Passes | Mean saved answer context, `o200k_base` |
+| --- | ---: | ---: | ---: |
+| OAM Normal with experimental source recovery | **85.49%** | **180/200** | 11,972.66 |
+| Past.dev saved recall, capped replay | 80.54% | 172/200 | 10,141.54 |
+
+OAM scored **4.95 percentage points higher with eight more passes**, using **1,831.12 more context tokens per question on average** based on the displayed means. The replay retained the formal run's OAM contexts. One OAM question crossed the pass threshold in replay when the judge awarded partial credit. The replay and the original Past.dev publication used different scoring-model setups and context limits. Context counts describe the memory text shown to the answer model and exclude the rest of the prompt and provider framing.
+
+The pinned event-ordering prompt includes the reference order. Excluding its 20 questions leaves **84.34% and 160/180** for OAM and **78.63% and 152/180** for capped Past.dev. [Pinned event-ordering prompt](https://github.com/pastdotdev/benchmarks/blob/b3971de539aac109448f00ca124b023f2a89a7cb/beam/exabase_prompts.py#L37-L46)
+
+## 3. Evidence availability
+
+This entry provides aggregate results. Per-question OAM contexts, model receipts and the experimental capture harness are unavailable in this repository. The [native OAMB workflow](../../docs/native-oam.md) documents its standard BEAM scoring profile. The [November 19 OAM campaign](../beam10m-20261119/README.md) remains separately documented with its own protocol, per-question scores and context counts.

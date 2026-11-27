@@ -4,18 +4,20 @@
 
 ## 概要
 
-Open Agent Memory Benchmark（OAMB）は、Open Agent Memory（OAM）の独立した評価リポジトリで、LME-500 と BEAM-10M の評価手順を公開しています。データセットの準備、実行、レポートを扱い、Hindsight、Mem0、OpenViking との比較評価も別に提供します。
+Open Agent Memory Benchmark（OAMB）は、Open Agent Memory（OAM）の独立した評価リポジトリで、LME-500 と BEAM-10M の評価手順を公開しています。データセットの準備、実行、レポートを扱います。
 
 ## OAM の評価結果
 
+![LongMemEval S、BEAM-10M、LegalBench-RAG mini の評価スコアと平均コンテキストトークン数](docs/assets/memory-performance.svg)
+
 ### LongMemEval S
 
-**OAM は LME-500 で 476/500 問（95.2%）に正解し、コンテキスト上限は 8,000 トークン、平均は 7,989.54 トークンでした。** Fast 検索は PostgreSQL の全文検索（FTS）で候補を抽出し、BM25 と検索語の近接度（cover density）で順位付けします。以前の 18k 評価より平均コンテキストが **29.8%** 減少しました。[評価と各問のスコア](eval_results/lme500-20261122/README.md)
+**OAM は LME-500 で 476/500 問（95.2%）に正解し、コンテキスト上限は 8,000 トークン、平均は 7,990 トークンでした。** Fast 検索は PostgreSQL の全文検索（FTS）で候補を抽出し、BM25 と検索語の近接度（cover density）で順位付けします。以前の 18k 評価より平均コンテキストが **29.8%** 減少しました。[評価と各問のスコア](eval_results/lme500-20261122/README.md)
 
 | LongMemEval S、全 500 問 | OAM Fast FTS+BM25（8k） | Hindsight（AMB の記録済み結果） |
 | --- | --- | --- |
 | 正解と判定された回答 | **476/500（95.2%）** | 473/500（94.6%） |
-| 保存済み整形コンテキストの平均、`o200k_base` | **7,989.54 トークン** | 43,124.55 トークン |
+| 保存済み整形コンテキストの平均、`o200k_base` | **7,990 トークン** | 43,125 トークン |
 | 回答モデル | MiniMax M3.1 Flash | Gemini 3.1 Pro Preview |
 | 判定モデル | MiniMax M3.1 Flash | Gemini 2.5 Flash Lite |
 
@@ -27,27 +29,19 @@ Open Agent Memory Benchmark（OAMB）は、Open Agent Memory（OAM）の独立�
 
 ### BEAM-10M
 
-**会話 1 件あたり約 1,000 万トークンの履歴 10 件に対する全 200 問**で、イベントの順序、時間推論、矛盾の解消などの複雑な記憶能力を評価します。OAM の平均スコアは **14.15 ポイント高く**、通過した問題は **25 問多く**なりました。[能力別のスコアと各問の結果](eval_results/beam10m-20261119/README.md)
+BEAM-10M は、1 件あたり約 1,000 万トークンの会話履歴 10 件に対する全 200 問で複雑な記憶能力を評価します。OAM は Normal 検索と評価専用の実験的な原文復元を使い、**平均ルーブリックスコア 85.24%、179/200 問通過**を記録しました。保存済み回答コンテキストは `o200k_base` で平均 **11,973 トークン**、上限は **12,000 トークン**でした。通常の Normal は 84.49%、178/200 問通過でした。[11 月 27 日の集計レポート](eval_results/beam10m-20261127/README.md)
 
-| BEAM-10M | OAM | Hindsight の公開結果 |
-| --- | ---: | ---: |
-| 平均ルーブリックスコア | **78.23%** | 64.08% |
-| 通過率（各問のスコア ≥ 0.5） | **86.0%（172/200）** | 73.5%（147/200） |
-| 保存済み回答コンテキストの平均、`o200k_base` | **24,676.88 トークン（9.85% 削減）** | 27,373.25 トークン |
-| 回答モデル | MiniMax M3.1 Flash adaptive | Gemini 3.1 Pro Preview |
-| 判定モデル | MiniMax M3.1 Flash adaptive | Gemini 2.5 Flash Lite |
+Hindsight の過去の AMB 結果は **64.08%、147/200 問通過、平均コンテキスト 27,373 トークン**でした。OAM は平均スコアが **21.16 ポイント高く**、通過数が **32 問多く**、保存済みコンテキストが平均 **56.26% 少なく**なりました。評価方式、モデル、記憶処理はそれぞれ異なります。[11 月 19 日の評価と各問のスコア](eval_results/beam10m-20261119/README.md)
 
-**公平に比較するため、OAM は保存された AMB 評価器と同じ質問、参照回答、ルーブリック、採点ルールを使用しました。回答・判定プロンプトのテンプレートもバイト単位で同一です。** 判定呼び出し 3 件ではプロバイダー向けのシステムプロンプトに JSON の例を追加し、判定本文と採点ルールを維持しました。今回の normal 検索で取得した 180 問には **24,000 トークン**の上限を適用し、残りの 20 問は以前の保存済みコンテキストを使用しました。[採点方式とコンテキストの詳細](eval_results/beam10m-20261119/README.md)
+Past.dev は GPT-5.6 Luna で **85.03%、179/200 問通過**を公開しています。別のペア再評価では、双方に adaptive MiniMax M3.1 Flash と 12,000 トークンの上限を適用しました。OAM は **85.49%（180/200）**、上限を適用した Past.dev の保存済み検索結果は **80.54%（172/200）**でした。実測コンテキストの平均はそれぞれ **11,973** と **10,142 トークン**でした。[公開結果とペア再評価](eval_results/beam10m-20261127/README.md)
 
-[最新 BEAM-10M の各問のスコアとコンテキスト量](eval_results/beam10m-20261119/scores.csv)または[以前の BEAM-10M DeepSeek Flash 再評価](eval_results/beam10m/report.html)を閲覧できます。
+### LegalBench-RAG mini
 
-OAM の 2 つの評価はいずれも AMB で記録された Hindsight の最高スコアを上回り、低コストの MiniMax M3.1 Flash の adaptive モードで回答と判定を行っています。[AMB の結果マニフェスト](https://github.com/vectorize-io/agent-memory-benchmark/blob/c963dba91dfe6c459f64bb871c5dafb2f3de1bf1/results-manifest.json)
+同じ 776 問と 714 文書で、**OAM の文字単位 Recall@5 は 88.45%**、Hindsight の公開結果は **87.22%** でした。同じ採点方式で、上位 5 件が注釈付きの根拠をどれだけ含むかを測定します。AMB 形式の平均検索コンテキストは、OAM が **3,702 トークン**、Hindsight が **3,821 トークン**でした。OAM は調整済みの Normal 検索とモデルによる再順位付けを使用し、回答モデルや判定モデルの呼び出しはありませんでした。[11 月 25 日の検索評価集計（UTC）](eval_results/legalbench-ragmini-20261125/README.md)
 
-[ネイティブ OAM ワークフロー](docs/native-oam.md)は `./precheck.sh --oam` と `./run.sh --oam` で両データセットを実行します。DeepSeek Flash の回答は **max** 推論、MiniMax M3.1 Flash の LME 回答は**ネイティブ adaptive** 推論、判定は high を使います。各実行に実際の OAM リビジョンとモデル設定を記録します。新しいデプロイだけでは記録済みスコアの一致を証明できません。
+[ネイティブ OAM ワークフロー](docs/native-oam.md)は `./precheck.sh --oam` と `./run.sh --oam` でLME-500 と BEAM-10M を実行します。DeepSeek Flash の回答は **max** 推論、MiniMax M3.1 Flash の LME 回答は**ネイティブ adaptive** 推論、判定は high を使います。各実行に実際の OAM リビジョンとモデル設定を記録します。新しいデプロイだけでは記録済みスコアの一致を証明できません。
 
-**全 LME-500 と BEAM-10M に対するネイティブ OAM 評価が OAMB の主目的です。** 副次的な比較プロファイルは、Hindsight、Mem0、OpenViking のネイティブ REST API を使用します。共通の均衡選択された LongMemEval 60 問、6 種類から各 10 問を評価し、180 件のプロバイダー別結果を生成します。
-
-オフラインレポートは 5 つの指標を個別に示します。
+会話評価のレポートは 5 つの指標を個別に示します。
 
 - **回答精度**：検索されたメモリを使った回答の正しさ。
 - **コンテキストトークン**：回答モデルに提示された検索エビデンスの量。
@@ -55,7 +49,7 @@ OAM の 2 つの評価はいずれも AMB で記録された Hindsight の最高
 - **検索レイテンシ**：プロバイダーのメモリ検索リクエストの所要時間。
 - **インデックス作成時間**：履歴の最初の書き込みから検索可能になるまでの時間。
 
-OAMB は、実行前に質問、モデルの役割、回答/判定ポリシー、比較設定を決定します。各プロバイダーはネイティブのストレージおよびインデックス作成動作を維持します。再試行、失敗、部分的な取り込み、コスト、取得不能な測定値はすべて可視化され、普遍的な総合スコアは作りません。検索ではクエリ埋め込みを許可しますが、生成的なクエリ書き換え、リフレクション、再ランキングは無効です。
+OAMB は、実行前に質問、モデルの役割、回答/判定ポリシー、比較設定を決定します。各プロバイダーはネイティブのストレージおよびインデックス作成動作を維持します。再試行、失敗、部分的な取り込み、コスト、取得不能な測定値はすべて可視化され、普遍的な総合スコアは作りません。会話評価の検索ではクエリ埋め込みを許可しますが、生成的なクエリ書き換え、リフレクション、再ランキングは無効です。
 
 ## データセット
 
@@ -63,26 +57,20 @@ OAMB は、実行前に質問、モデルの役割、回答/判定ポリシー�
 |---|---|---|---|
 | LongMemEval S、全 LME-500 | 500 問 | [LME-500 設定](configs/oam-lme500.yml)によるネイティブ OAM | 質問カテゴリー別の正誤判定 |
 | BEAM-10M | 完全な 10 会話、10 カテゴリーの 200 問 | [BEAM-10M 設定](configs/oam-beam10m.yml)によるネイティブ OAM | 各質問のルーブリック項目を平均し、全質問を等しく重み付けして平均 |
-| LongMemEval S、均衡 LME-60 | 6 種類から各 10 問、計 60 問 | 副次的な Hindsight、Mem0、OpenViking の REST 比較。180 件のプロバイダー別結果 | 質問カテゴリー別の正誤判定 |
 
 BEAM は、回答の差し控え、矛盾の解消、イベント順序、情報抽出、指示への準拠、知識更新、複数セッション推論、好みへの準拠、要約、時間推論を対象とします。平均ルーブリックスコアと、0.5 以上のスコアを得た質問の割合は異なる指標です。
 
-比較ワークフローでは `./precheck.sh` が LongMemEval をダウンロードします。単独で `./scripts/download/longmemeval.sh` を実行することもできます。`./scripts/download/beam10m.sh` は、固定された公式 BEAM-10M Parquet シャードをダウンロードし、評価時と同じ JSON シリアライズと SHA-256 で `datasets/beam/10m.json` をエクスポートします。両ヘルパーは、既存ファイルが一致しなければ保持したまま拒否します。ダウンロードしたデータセットは Git に含めません。[データセットの出典](DATASETS.md)を参照してください。
+`./scripts/download/longmemeval.sh` で LongMemEval S をダウンロードします。`./scripts/download/beam10m.sh` は、固定された公式 BEAM-10M Parquet シャードをダウンロードし、評価時と同じ JSON シリアライズと SHA-256 で `datasets/beam/10m.json` をエクスポートします。両ヘルパーは、既存ファイルが一致しなければ保持したまま拒否します。ダウンロードしたデータセットは Git に含めません。[データセットの出典](DATASETS.md)を参照してください。
 
 [ネイティブ OAM ガイド](docs/native-oam.md)で隔離されたデプロイを準備し、`./precheck.sh --oam`、`./run.sh --oam` の順にいずれかの全データセットを実行します。両データセット用の合成診断設定もあります。新規実行は評価した OAM のリビジョンと設定を記録します。[LME-500](eval_results/lme500-20261122/README.md) と [BEAM-10M](eval_results/beam10m-20261119/README.md) のレポートには公開スコアの測定に使用した設定を記載しています。
 
 ## プロバイダーのバージョン
 
-次の OAM リビジョンはネイティブ評価で使う開発イメージ用です。ほかのプロバイダーの固定版は別の LME-60 ワークフローで使用します。
+次の OAM リビジョンはネイティブ評価で使う開発イメージ用です。
 
 | プロバイダー | リリース | ソースコミット |
 |---|---|---|
 | Open Agent Memory（OAM） | **main ソース（製品メタデータ 0.2.0）** | `b1c5a4e540d7561d6bf422a75f6a3ef8de404528` |
-| Hindsight | [0.9.2](https://github.com/vectorize-io/hindsight/releases/tag/v0.9.2) | [`ebad478240d3171bb88201ececda5e8d9883d22d`](https://github.com/vectorize-io/hindsight/commit/ebad478240d3171bb88201ececda5e8d9883d22d) |
-| Mem0 | [2.0.19](https://github.com/mem0ai/mem0/releases/tag/v2.0.19) | [`dc82354e143c2581d505d581a00286d6ef8c3605`](https://github.com/mem0ai/mem0/commit/dc82354e143c2581d505d581a00286d6ef8c3605) |
-| OpenViking | [0.4.19](https://github.com/volcengine/OpenViking/releases/tag/v0.4.19) | [`f3afef11637f2d7c11e4b1f36ed2f90630737cdc`](https://github.com/volcengine/OpenViking/commit/f3afef11637f2d7c11e4b1f36ed2f90630737cdc) |
-
-[`provider-services/versions.env`](provider-services/versions.env) は比較対象プロバイダーのイメージとソースアーカイブを固定します。OAM 開発イメージは、上記のソースコミットから以下の手順でビルドします。
 
 ### OAM 開発イメージ
 
@@ -129,124 +117,7 @@ LME 回答には [DeepSeek Flash max](configs/oam-lme500.yml) または [MiniMax
 
 再開時は完了済みの回答と判定を再利用し、未完了の処理を続けます。有効な応答、失敗した試行、結果不明の試行を保持します。[設定と再開](docs/native-oam.md#3-full-datasets-and-resume)を参照してください。
 
-## クイックスタート：LME-60 比較
-
-以下のコマンドは副次的なプロバイダー比較を開始します。主目的の全データセット OAM 評価には、[上記のネイティブ評価ワークフロー](#lme-500-と-beam-10m-で-oam-を評価する)を使用してください。保存済みの [LME-500](eval_results/lme500-20261122/README.md) と [BEAM-10M](eval_results/beam10m-20261119/README.md) 評価の閲覧にセットアップは不要です。
-
-
-Git、Python 3.11 以降、`uv`、Compose 対応の Docker、`curl`、`jq`、`shasum`、および OpenAI 互換モデルエンドポイントの認証情報が必要です。準備と評価では課金対象のモデル呼び出しが発生する場合があります。処理は隔離されたプロバイダー状態を作成し、既存のプロバイダー/データベースデータを保持します。
-
-### 1. 設定
-
-リポジトリをクローンし、非公開設定を準備します。
-
-```bash
-git clone https://github.com/rocke2020/open-agent-memory-benchmark.git
-cd open-agent-memory-benchmark
-cp .env.example .env
-chmod 600 .env
-```
-
-`.env` を編集し、`LLM_BASE_URL`、`LLM_API_KEY`、`LLM_LIGHT_MODEL`、`LLM_DEEP_MODEL` を設定します。`LLM_URL_TYPE=openai_chat` はそのままにしてください。[テンプレート](.env.example)では、両方のモデルプロファイルの既定値に `deepseek-flash` を使用します。light プロファイルはプロバイダーの抽出と判定を担当し、deep プロファイルは回答を担当します。[ベンチマーク設定](configs/benchmark.yml)が役割の割り当て、思考強度、実行制御の信頼できる情報源です。
-
-埋め込みサービスを再利用するには、その OpenAI 互換ベース URL を設定します。既定のプロファイルでは、`qwen3-embedding:0.6b`、1,024 次元ベクトル、およびプロバイダーのソースセッション入力に十分なコンテキスト容量が必要です。既存のホストローカルサービスを使う場合：
-
-```dotenv
-OAMB_EMBEDDING_BASE_URL=http://127.0.0.1:18000/v1
-OAMB_EMBEDDING_API_KEY=
-```
-
-キー不要のサービスでは、埋め込み API キーを省略または空にできます。OAMB はホスト側のプローブを変更せず、この HTTP IPv4 ループバック URL を Docker コンテナ向けに変換します。リモート HTTPS エンドポイントにも対応します。ループバック URL では HTTPS および IPv6 が拒否されます。
-
-URL が未設定、または `change-me` のままの場合、事前チェックはローカルのフォールバックを使用します。macOS では同階層の `vllm-metal` インストールとキャッシュ済みモデルファイルが必要です。Linux では Ollama が必要で、初回利用時に埋め込みモデルをダウンロードする場合があります。[ローカル埋め込みヘルパー](scripts/start_local_embedding)を参照してください。
-
-### 2. 事前チェックと実行
-
-依存関係、データセット、固定バージョンのプロバイダーサービス、モデルの準備状態を整えます。
-
-```bash
-./precheck.sh
-```
-
-`precheck: PASS` を確認してから続行してください。その後、完全な比較を実行します。
-
-```bash
-./run.sh --full_test
-```
-
-各プロバイダーは設定された制限内で並行実行されます。各プロバイダーは 30 秒ごとに状態、経過時間、保存済み質問数を表示します。完了した結果はアトミックに保存されます。最終比較には 180 件すべての結果と最新のエビデンス検証が必要です。
-
-その他の実行モード：
-
-```bash
-./run.sh --full_test --resume  # 完了済みの質問を再利用し、未完了分を新しい隔離スコープで再実行
-./run.sh --smoke_test         # 任意：3 プロバイダーすべてで 1 問の診断を実行
-./run.sh --dry-run            # モデルやプロバイダーを呼び出さず、固定されたプランを確認
-```
-
-引数なしの `./run.sh` も smoke モードを選択します。Smoke の結果は分離され、完全実行の前提ではありません。
-
-[configs/benchmark.yml](configs/benchmark.yml) の `execution` で並行度を設定します。
-
-| 設定 | 制限対象 |
-|---|---|
-| `max_parallel_providers_per_dataset` | 並行するプロバイダー評価 |
-| `max_parallel_history_ingestions_per_provider` | プロバイダーごとに並行して取り込む独立履歴 |
-| `max_parallel_questions_per_provider` | プロバイダーごとの検索、回答、判定パイプライン |
-
-同じ設定ファイルの `retrieval.top_k` で、共通のネイティブ候補上限を設定します。この値は解決済みプランに固定され、すべてのプロバイダーアダプターで使用されます。Mem0 は `top_k`、OpenViking は `limit` として送信します。Hindsight の recall エンドポイントには件数パラメーターがないため、プロバイダーの順位を維持して正規化された候補の先頭 N 件だけを残します。
-
-リクエストと検証の境界は、[プロバイダーの検索仕様](docs/designs/retrieval-top-k-provider-semantics.md)を参照してください。
-
-1 つの履歴内のセッションは逐次処理されます。これらの制限は、プロバイダー内部の埋め込み/モデルリクエストを制限しません。新規実行は事前チェック済みプランを使用します。各 `--resume` は、未完了の処理に対して現在の YAML から履歴と質問の上限を読み取ります。この 2 つの値を変更しても完了済みの結果は無効になりません。その他のプラン設定は固定されたままで、実行中のプロセスは YAML を再読み込みしません。`resolved-plan.json` は編集しないでください。
-
-再試行と試行ごとのタイムアウト設定は、これらの制御とともに設定ファイルに記載されています。実行全体や支出の上限ではありません。ローカルのタイムアウトは、リモート処理や課金が停止したことを証明しません。
-
-### 3. プロバイダーサービスの停止
-
-実行中の完全評価とそのプロバイダーコンテナを停止するには、`Ctrl-C` を 1 回押します。このリポジトリのプロバイダーサービスコンテナを直接停止するには、次を実行します。
-
-```bash
-./provider-services/bin/provider-services stop
-```
-
-停止しても、Docker ボリューム、プロバイダー/データベースデータ、保存済み結果、ログ、エビデンスは保持されます。プロバイダー処理の終了後、一時的なライフサイクルマーカーだけが消去されます。中断した完全実行を続けるには、上記の resume コマンドを使用してください。
-
-## LME-60 の結果とトラブルシューティング
-
-完全なレポートは `outputs/full-test/<run-label>/`、smoke レポートは `outputs/smoke-test/<run-label>/` に書き込まれます。自己完結型 HTML は自動的に開きます。ヘッドレス環境では `OAMB_NO_OPEN=1` を設定してください。レポートは引き続き生成され、パスが表示されます。
-
-### 個別のプロバイダー結果からレポートを生成
-
-Hindsight、Mem0、OpenViking が個別に完了し、1 つのディレクトリ配下に別々のスナップショットとして保存されている場合、プロバイダーを再実行せずにレポートを生成できます。
-
-```bash
-./run.sh --generate-report --result-dir=outputs/saved-results/lme60-provider-native
-```
-
-ディレクトリには、各プロバイダーにつき完全な 60 問のスナップショットが正確に 1 つずつ必要で、それぞれに `resolved-plan.json` と `results/<provider>.json` が含まれていなければなりません。このコマンドは、固定された判定モデルへの接続にルートの `.env` を必要とします。一致する分析キャッシュがない場合は、有界の LLM 分析呼び出しを 1 回行います。レポート入力と分析設定が変わらなければ、`<result-dir>/report-analysis-cache` のコンテンツアドレス型キャッシュを再利用し、モデルを再度呼び出しません。事前チェックやプロバイダーサービスは不要で、元のスナップショットを変更せず、新規作成専用の `comparison/` ディレクトリを書き込みます。その名前がすでに存在する場合は、タイムスタンプ付きの後続ディレクトリを作成します。すべてのソースプラン/結果ハッシュを記録し、保存済みプランから同じ比較制御を証明できない場合は、該当する首位の主張を抑制します。
-
-HTML は比較の焦点を保つため、すべて利用不能な副次的計測と Wilson 区間の説明を省略します。「質問結果」セクションには、少なくとも 1 つのプロバイダーが誤答した質問だけを表示します。完全な 60 問のマトリクスと統計エビデンスは `report.json` に残ります。
-
-### 保存済み精度の確認
-
-回答精度は主要指標の 1 つです。完了または中断した完全実行では、保存済み結果マップを使って `correct / judged` を計算し、`saved / 60` は完了カバレッジとして別に報告します。
-
-```bash
-result_file=".../$provider.json"
-jq -r '
-  [.[] | select(.evaluation.disposition == "judged")] as $judged
-  | ($judged | map(.evaluation.numerator) | add // 0) as $correct
-  | ($judged | map(.evaluation.denominator) | add // 0) as $total
-  | if $total == 0 then "accuracy: unavailable; completion: \(length)/60"
-    else "accuracy: \($correct)/\($total) = \(((10000 * $correct / $total | round) / 100))%; completion: \(length)/60"
-    end
-' "$result_file"
-```
-
-各実行は `run: log=<path>` を表示し、端末出力を `outputs/tmp/` に保存します。続けて `tail -f <path>` を実行してください。完全実行の進捗は保存済みの `results/{hindsight,mem0,openviking}.json` から取得され、resume の件数には以前に完了した質問も含まれます。
-
-観測されたプロバイダーの挙動と失敗については、[調査記録](docs/investigations/README.md)を参照してください。
+[LME-60 比較評価](docs/lme60.md)の対象は Hindsight、Mem0、OpenViking です。
 
 ## 謝辞
 

@@ -1,0 +1,125 @@
+# LME-60 comparison
+
+## Overview
+
+LME-60 compares Hindsight, Mem0, and OpenViking over the same 60 LongMemEval S questions. The saved comparison includes 180 judged results. The run guide uses the pinned provider-service releases. [Saved results](../eval_results/lme60/README.md) · [Provider releases](../provider-services/README.md#fixed-releases)
+
+You need Git, Python 3.11+, `uv`, Docker with Compose, `curl`, `jq`, `shasum`, and credentials for an OpenAI-compatible model endpoint. Preparation and evaluation can make billable model calls. They create isolated provider state and preserve existing provider/database data.
+
+## 1. Configure
+
+Clone the repository and prepare its private configuration:
+
+```bash
+git clone https://github.com/rocke2020/open-agent-memory-benchmark.git
+cd open-agent-memory-benchmark
+cp .env.example .env
+chmod 600 .env
+```
+
+Edit `.env`: set `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_LIGHT_MODEL`, and `LLM_DEEP_MODEL`; keep `LLM_URL_TYPE=openai_chat`. The [template](../.env.example) uses `deepseek-flash` for both model profiles. The light profile handles provider extraction and judging; the deep profile handles answering. [Benchmark configuration](../configs/benchmark.yml) owns role assignments, thinking effort, and execution controls.
+
+To reuse an embedding service, set its OpenAI-compatible base URL. The default profile requires `qwen3-embedding:0.6b`, 1,024-dimensional vectors, and sufficient context capacity for the providers' source-session inputs. For an existing host-local service:
+
+```dotenv
+OAMB_EMBEDDING_BASE_URL=http://127.0.0.1:18000/v1
+OAMB_EMBEDDING_API_KEY=
+```
+
+The embedding API key may be missing or empty for a keyless service. OAMB translates this HTTP IPv4 loopback URL for Docker containers while keeping the host probe unchanged. Remote HTTPS endpoints are also supported; HTTPS and IPv6 loopback URLs are rejected.
+
+If the URL is unset or remains `change-me`, precheck uses the local fallback: macOS requires a sibling `vllm-metal` installation and cached model files; Linux requires Ollama and may download the embedding model on first use. See the [local embedding helpers](../scripts/start_local_embedding).
+
+## 2. Precheck and run
+
+Prepare dependencies, the dataset, pinned provider services, and model readiness:
+
+```bash
+./precheck.sh
+```
+
+Continue only after `precheck: PASS`. Then run the complete comparison:
+
+```bash
+./run.sh --full_test
+```
+
+Providers run concurrently within the configured limits. Each provider prints its status, elapsed time, and saved-question count every 30 seconds. Completed results are saved atomically; the final comparison requires all 180 results and fresh evidence validation.
+
+Other run modes:
+
+```bash
+./run.sh --full_test --resume  # Reuse completed questions; rerun missing ones in fresh scopes
+./run.sh --smoke_test         # Optional one-question diagnostic across all three providers
+./run.sh --dry-run            # Check the frozen plan without model or provider calls
+```
+
+Plain `./run.sh` also selects smoke mode. Smoke results are separate and are not required for a full run.
+
+Set concurrency under `execution` in [configs/benchmark.yml](../configs/benchmark.yml):
+
+| Setting | Limits |
+|---|---|
+| `max_parallel_providers_per_dataset` | Concurrent provider evaluations |
+| `max_parallel_history_ingestions_per_provider` | Independent histories being ingested per provider |
+| `max_parallel_questions_per_provider` | Retrieval, answer, and judge pipelines per provider |
+
+Set the shared native candidate ceiling with `retrieval.top_k` in the same configuration. The value is frozen into the resolved plan and used by every provider adapter: Mem0 sends it as `top_k`, OpenViking sends it as `limit`, and Hindsight keeps only the first N provider-ranked normalized candidates because its recall endpoint has no item-count parameter.
+
+See [provider retrieval semantics](designs/retrieval-top-k-provider-semantics.md) for the request and validation boundaries.
+
+Sessions within one history remain sequential. These limits do not cap a provider's internal embedding/model requests. Fresh runs use the prechecked plan. Each `--resume` reads the current YAML's history and question caps for unfinished work; changing those two values does not invalidate completed results. Other plan settings stay frozen, and already-running processes do not reload YAML. Do not edit `resolved-plan.json`.
+
+Retry and per-attempt timeout settings are documented alongside these controls in the configuration. They are not whole-run or spending caps. A local timeout does not prove remote processing or billing stopped.
+
+## 3. Stop provider services
+
+Press `Ctrl-C` once to stop an active full run and its provider containers. To stop this repository's provider-service containers directly:
+
+```bash
+./provider-services/bin/provider-services stop
+```
+
+Stopping preserves Docker volumes, provider/database data, saved results, logs, and evidence. It clears ephemeral lifecycle markers after provider execution ends. Use the resume command above to continue an interrupted full run.
+
+## 4. Inspect and rebuild reports
+
+Full reports are written under `outputs/full-test/<run-label>/`; smoke reports use `outputs/smoke-test/<run-label>/`. The self-contained HTML opens automatically. Set `OAMB_NO_OPEN=1` for headless use; the report is still generated and its path printed.
+
+### Generate a report from separate provider results
+
+When Hindsight, Mem0, and OpenViking were completed and preserved as separate snapshots beneath one directory, generate the report without rerunning providers:
+
+```bash
+./run.sh --generate-report --result-dir=outputs/saved-results/lme60-provider-native
+```
+
+The directory must contain exactly one complete 60-question snapshot for each provider, with `resolved-plan.json` and `results/<provider>.json` in each snapshot. The command requires the root `.env` for the frozen judge-model connection, makes one bounded LLM analysis call when no matching analysis is cached, and reuses the content-addressed cache at `<result-dir>/report-analysis-cache` without another model call when the report inputs and analysis configuration are unchanged. It requires no precheck or provider service, leaves the source snapshots unchanged, and writes a create-only `comparison/` directory (or a timestamped successor when that name already exists). It records every source plan/result hash and suppresses an affected leader claim when the saved plans do not prove the same comparison control.
+
+The HTML keeps the comparison focused: it omits unavailable secondary accounting and Wilson-interval text, and its Question results section shows only questions answered incorrectly by at least one provider. The complete 60-question matrix and statistical evidence remain in `report.json`.
+
+### Check saved accuracy
+
+Answer accuracy is one of the primary metrics. For a complete or interrupted full run, use the saved result map to calculate `correct / judged`; report `saved / 60` separately as completion coverage.
+
+```bash
+result_file=".../$provider.json"
+jq -r '
+  [.[] | select(.evaluation.disposition == "judged")] as $judged
+  | ($judged | map(.evaluation.numerator) | add // 0) as $correct
+  | ($judged | map(.evaluation.denominator) | add // 0) as $total
+  | if $total == 0 then "accuracy: unavailable; completion: \(length)/60"
+    else "accuracy: \($correct)/\($total) = \(((10000 * $correct / $total | round) / 100))%; completion: \(length)/60"
+    end
+' "$result_file"
+```
+
+Every run prints `run: log=<path>` and saves terminal output under `outputs/tmp/`. Follow it with `tail -f <path>`. Full-run progress comes from saved `results/{hindsight,mem0,openviking}.json`; resume counts include earlier completed questions.
+
+See the [Investigations](investigations/README.md) for observed provider behavior and failures.
+
+[Hindsight implementation comparison](investigations/hindsight-implementation-comparison.md) compares the pinned OAMB LME-60 REST path with the reference AMB implementation, including recall levels, token limits and evidence boundaries.
+
+[Mem0 evaluation and temporal inputs](investigations/mem0-longmemeval-evaluation-and-temporal-parity.md) compares the saved LME-60 OSS result with managed Mem0 evaluation and explains the historical-timestamp adaptation.
+
+[OpenViking evaluation comparison](investigations/openviking-longmemeval-evaluation-comparison-and-design.md) compares the OAMB LME-60 path with the pinned official self-evaluation, including prompts, retrieval and result coverage.

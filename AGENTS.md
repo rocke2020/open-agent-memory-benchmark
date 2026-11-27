@@ -28,7 +28,7 @@ For native OAM, prepare an isolated deployment and its private client environmen
 
 Use `configs/oam-beam10m.yml` for BEAM, or the corresponding `*-smoke.yml` for a synthetic diagnostic. Full datasets come from `scripts/download/longmemeval.sh` and `scripts/download/beam10m.sh`; downloaded data stays outside Git. A smaller question/history selection must be identified as a diagnostic, not full-dataset coverage.
 
-For the separate comparison, use `./precheck.sh` and `./run.sh --full_test`; add `--resume` to continue unfinished work. `configs/benchmark.yml` owns comparison settings. Optional smoke, dry-run and saved-result reporting modes are documented in the README.
+For the separate comparison, use `./precheck.sh` and `./run.sh --full_test`; add `--resume` to continue unfinished work. `configs/benchmark.yml` owns comparison settings. The [LME-60 guide](docs/lme60.md) documents smoke, dry-run and saved-result reporting modes.
 
 Keep secrets and machine-local endpoints in private environment files. Native settings live in `configs/oam-*.yml`, with OAM runtime overrides in `provider-services/oam/`. Do not edit a saved plan to change an evaluation already in progress.
 

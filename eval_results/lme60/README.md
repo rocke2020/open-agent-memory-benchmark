@@ -14,7 +14,7 @@ Open the [hosted report](https://rocke2020.github.io/open-agent-memory-benchmark
 
 ## Rebuild the report
 
-After following the repository Quick Start to create `.env` and download the pinned LongMemEval source, run from the repository root:
+Use the [LME-60 configuration steps](../../docs/lme60.md#1-configure) to create `.env` and run `./scripts/download/longmemeval.sh` to install the pinned dataset. Then run from the repository root:
 
 ```bash
 ./run.sh --generate-report --result-dir=./eval_results/lme60
