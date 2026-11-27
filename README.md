@@ -4,7 +4,7 @@ English | [简体中文](README_CN.md) | [日本語](README_JA.md)
 
 ## Overview
 
-Open Agent Memory Benchmark (OAMB) is the standalone evaluation repository for Open Agent Memory (OAM), with a publicly documented workflow for LME-500 and BEAM-10M. It covers dataset preparation, execution and reporting.
+Open Agent Memory Benchmark (OAMB) is the standalone evaluation repository for Open Agent Memory (OAM), with a publicly documented workflow for LME-500 and BEAM-10M. It covers dataset preparation, execution and reporting. The [Resources track](docs/resources.md) evaluates document retrieval on ViDoRe V3 HR.
 
 ## OAM results
 
@@ -39,7 +39,7 @@ Past.dev published **85.03% and 179/200** with GPT-5.6 Luna. In a separate match
 
 **OAM reached 88.45% character Recall@5**, compared with **87.22%** for Hindsight's published run, on the same 776 questions and 714 documents. The matched scorer measures how much annotated evidence appears in the top five hits. Mean AMB-formatted retrieval context was **3,702 tokens for OAM** and **3,821 for Hindsight**. OAM used tuned Normal retrieval with model reranking. Scoring used zero answer or judge calls. [November 25 aggregate retrieval report](eval_results/legalbench-ragmini-20261125/README.md)
 
-The [native OAM workflow](docs/native-oam.md) runs LME-500 and BEAM-10M through `./precheck.sh --oam` and `./run.sh --oam`. DeepSeek Flash answer profiles use **max** effort; the MiniMax M3.1 Flash LME profile uses **native adaptive** reasoning. Judges use high effort. Each run records the actual OAM revision and model bindings. These measurements cover the recorded pipelines; a new deployment does not establish score parity.
+The [native OAM workflow](docs/native-oam.md) runs LME-500 and BEAM-10M through `./precheck.sh --oam` and `./run.sh --oam`. DeepSeek Flash answer profiles use **max** effort; the MiniMax M3.1 Flash LME profile uses **native adaptive** reasoning. Judges use high effort. Each run records the OAM configuration and model bindings. Keep the image revision with the run evidence. These measurements cover the recorded pipelines; a new deployment does not establish score parity.
 
 The conversation evaluation report presents five metrics separately:
 
@@ -62,7 +62,7 @@ BEAM covers abstention, contradiction resolution, event ordering, information ex
 
 Download LongMemEval S with `./scripts/download/longmemeval.sh`. Run `./scripts/download/beam10m.sh` to download the pinned official BEAM-10M Parquet shards and export `datasets/beam/10m.json` with the campaign's exact JSON serialization and SHA-256. Both helpers preserve existing mismatched files and reject them. Downloaded datasets remain outside Git; see [dataset provenance](DATASETS.md).
 
-Use the [native OAM guide](docs/native-oam.md) to prepare an isolated deployment and run either full dataset through `./precheck.sh --oam` followed by `./run.sh --oam`. Synthetic diagnostic configurations are provided for both datasets. New runs record the evaluated OAM revision and settings. The saved [LME-500](eval_results/lme500-20261122/README.md) and [BEAM-10M](eval_results/beam10m-20261119/README.md) reports identify the settings used for the published scores.
+Use the [native OAM guide](docs/native-oam.md) to prepare an isolated deployment and run either full dataset through `./precheck.sh --oam` followed by `./run.sh --oam`. Synthetic diagnostic configurations are available for both datasets. The saved [LME-500](eval_results/lme500-20261122/README.md) and [BEAM-10M](eval_results/beam10m-20261127/README.md) reports identify the settings used for the published scores.
 
 ## Provider versions
 
@@ -70,22 +70,22 @@ The OAM pin below is for the native development-image workflow.
 
 | Provider | Release | Source commit |
 |---|---|---|
-| Open Agent Memory (OAM) | Main source (0.2.0 product metadata) | `b1c5a4e540d7561d6bf422a75f6a3ef8de404528` |
+| Open Agent Memory (OAM) | Main source (0.2.1 product metadata) | `6861175c2a40a9792a5cd207c13351945cdc4acf` |
 
 ### OAM development image
 
 Build the OAM development image from a checkout containing the exact final main commit:
 
 ```bash
-./provider-services/oam/build-image.sh /path/to/open-agent-memory b1c5a4e540d7561d6bf422a75f6a3ef8de404528
-docker run --rm oamb/oam:source-b1c5a4e540d7 --version
+./provider-services/oam/build-image.sh /path/to/open-agent-memory 6861175c2a40a9792a5cd207c13351945cdc4acf
+docker run --rm oamb/oam:source-6861175c2a40 --version
 ```
 
 The build uses committed source and the OAM lockfile, excluding local uncommitted files. The resulting local image is a development snapshot, not the published release image. A working OAM deployment still requires an isolated PostgreSQL database, appropriate credentials and configured model services. Use the [native OAM setup and execution guide](docs/native-oam.md) for isolated PostgreSQL/API/worker preparation, input and model binding checks, checkpoints and resume.
 
 The evaluation overrides in `provider-services/oam/` configure LME-500 for the shared `small` vector index and BEAM-10M for `large` per-user indexes. Both disable Insights and Profile and select low extraction reasoning. The evaluator must request fast recall for LME and normal recall for BEAM; these modes are request parameters, not index settings. Other settings come from the image's canonical OAM configuration and must be checked against the historical protocol before claiming a matched rerun.
 
-The historical evaluations used Qwen3 embedding with a 32K-token input limit and OAM's approximate tokenizer. Current OAM defaults ingestion packing to `o200k_base` using `toktok-rs`, so the supplied image and overrides do not recreate the historical tokenizer behavior by themselves. For more accurate chunk sizing, prefer the embedding model's own tokenizer and configure its actual input and request limits. For example, `cl100k_base` matches OpenAI's `text-embedding-3` models. Check the exact model's tokenizer, input formatting and limits before use; the default encoding is not a universal match.
+The historical evaluations used Qwen3 embedding with a 32K-token input limit and OAM's approximate tokenizer. The current Qwen3 profile uses the bundled model tokenizer for embedding-bound passage packing, with a 32,768-token input limit. OAM uses `o200k_base` via `toktok-rs` for general counting.
 
 Current OAM supports `o200k_base`, `cl100k_base`, the legacy `oam-unicode-quarter-v1` counter and model-specific `tokenizer_json` assets for ingestion packing via `tokenizer.type`. Embedding admission has its own `models.embedding.tokenizer` setting: `auto` selects the matching tokenizer for recognized OpenAI and Qwen3-Embedding model names; `openai` explicitly selects `cl100k_base`, and `qwen` selects a bundled Qwen3-Embedding tokenizer; prefer `auto` with a recognized model name to select the correct variant. A tokenizer object can instead select a custom `tokenizer_json` asset.
 
@@ -93,11 +93,13 @@ The pinned development image includes these automatic embedding profiles and the
 
 The native BEAM workflow provisions a dedicated index after each conversation's embedded search units exist, then proceeds to retrieval, answering and judging. Small synthetic samples have exercised real ingestion, recall, answering, judging and offline HTML inspection; they are separate from historical and full-dataset results. See the [workflow guide](docs/native-oam.md) for exact commands, artifact boundaries and current limitations.
 
-## Evaluate OAM on LME-500 and BEAM-10M
+## Evaluate OAM on LME-500, BEAM-10M, and LegalBench-RAG mini
 
-Follow the [native OAM setup guide](docs/native-oam.md) to build the OAM image, configure model endpoints in private `.env.oam`, and start a separate isolated deployment for each dataset. A separate OAM checkout supplies the product image; evaluation runs from this repository.
+The LegalBench-RAG mini campaign used a separate document retrieval protocol. See its [evaluation report](eval_results/legalbench-ragmini-20261125/README.md) and [dataset setup](DATASETS.md#legalbench-rag-mini).
 
-Choose [DeepSeek Flash max](configs/oam-lme500.yml) or [MiniMax M3.1 Flash native adaptive](configs/oam-lme500-minimax-native-adaptive.yml) for LME answers; both use DeepSeek Flash high-effort judging. BEAM also uses DeepSeek Flash max-effort answers. Extraction remains operator-configured with low reasoning; the recorded query embedding is Qwen3-Embedding-0.6B with 1,024 dimensions. Copy [.env.oam.example](.env.oam.example) to private `.env.oam` and configure the shared scoring endpoint/key and each role's model. The scoring endpoint must serve both selected models. Model strings pass through unchanged.
+For LME-500 and BEAM-10M, follow the [native OAM setup guide](docs/native-oam.md) to build the OAM image, configure model endpoints in private `.env.oam`, and start a separate isolated deployment for each dataset. Build the product image from an OAM checkout and run the evaluation from this repository.
+
+Choose [DeepSeek Flash max](configs/oam-lme500.yml) or [MiniMax M3.1 Flash native adaptive](configs/oam-lme500-minimax-native-adaptive.yml) for LME answers; both use DeepSeek Flash high-effort judging. BEAM also uses DeepSeek Flash max-effort answers. Extraction remains operator-configured with low reasoning; the recorded query embedding is Qwen3-Embedding-0.6B with 1,024 dimensions. Copy [.env.oam.example](.env.oam.example) to private `.env.oam` and configure the shared scoring endpoint/key and each role's model. The scoring endpoint must serve both selected models. Set request names in the selected YAML when they differ from its defaults. Model strings pass through unchanged.
 
 After preparing the inputs and the two deployments, run the full configurations below. These commands make billable calls. Replace the client environment paths with those printed by your two deployments.
 

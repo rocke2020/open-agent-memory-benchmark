@@ -28,6 +28,8 @@ For native OAM, prepare an isolated deployment and its private client environmen
 
 Use `configs/oam-beam10m.yml` for BEAM, or the corresponding `*-smoke.yml` for a synthetic diagnostic. Full datasets come from `scripts/download/longmemeval.sh` and `scripts/download/beam10m.sh`; downloaded data stays outside Git. A smaller question/history selection must be identified as a diagnostic, not full-dataset coverage.
 
+For ViDoRe V3 HR document retrieval, use `./precheck.sh --resources` and `./run.sh --resources` with the same isolated OAM endpoint and output directory. The [Resources guide](docs/resources.md) covers the PDF and Markdown inputs, generation-free Fast recall, and page-ranking metrics.
+
 For the separate comparison, use `./precheck.sh` and `./run.sh --full_test`; add `--resume` to continue unfinished work. `configs/benchmark.yml` owns comparison settings. The [LME-60 guide](docs/lme60.md) documents smoke, dry-run and saved-result reporting modes.
 
 Keep secrets and machine-local endpoints in private environment files. Native settings live in `configs/oam-*.yml`, with OAM runtime overrides in `provider-services/oam/`. Do not edit a saved plan to change an evaluation already in progress.
@@ -35,7 +37,7 @@ Keep secrets and machine-local endpoints in private environment files. Native se
 ## Evaluation behavior
 
 - Model names and defaults belong in the selected configuration and run evidence; model/provider choice and result comparability belong to the operator. Published profiles use low extraction reasoning, DeepSeek max or MiniMax native adaptive answers, and DeepSeek high judges. Scoring supports `none`/`low`/`high`/`max`/`adaptive`; preserve the selected profile and record resolved roles.
-- Embedding model and dimensions come from the selected configuration. Record tokenizer or embedding changes because they can affect chunking and results. On resume, verify one finite vector with the recorded dimension; do not add endpoint-ownership or embedding-migration audits.
+- The OAM deployment selects the embedding model. Native benchmark YAML selects the readiness probe model and expected vector dimension. Record tokenizer or embedding changes because they can affect chunking and results. On resume, verify one finite vector with the recorded dimension; do not add endpoint-ownership or embedding-migration audits.
 - Preserve chronological source order, roles, timestamps, original questions, golds and rubrics. Wait for complete extraction and query readiness before evaluating that history. Partial extraction is not successful ingestion even when the operation status is `succeeded`.
 - LME uses fast recall with the shared `small` index; BEAM uses normal recall with `large` per-owner indexes. Both disable Insights, Profile and planning. Provision BEAM's owner index before retrieval.
 - Retrieval is non-generative. Query embedding is allowed; query rewriting, reflection, generative reranking and other generative memory-query operations are prohibited. Preserve provider-returned retrieval order; OAMB adds no reranker.
@@ -90,6 +92,6 @@ Keep provider/database data and partial, failed or interrupted artifacts. Never 
 
 Make the smallest complete change for the requested evaluation behavior and preserve unrelated work. Reuse existing checkpoints, adapters and reporting rather than adding parallel mechanisms. Native OAM records usage without harness spending limits or token reservations; the operator controls cost.
 
-Keep README commands, configuration, prompts, design documentation and their actual consumers aligned. Before release, update typed artifact producers, parsers and consumers together; add compatibility machinery only for a demonstrated need to reopen existing public evidence.
+Keep README commands, configuration, prompts, design documentation and their actual consumers aligned. When refreshing an OAM pin, check the build tags, effective presets and translated guides against that revision. Before release, update typed artifact producers, parsers and consumers together; add compatibility machinery only for a demonstrated need to reopen existing public evidence.
 
 Report implementation, offline verification, live evidence, full-dataset quality, commit and push status separately. A successful check, finalized run or validated artifact does not imply a high score or a completed quality evaluation.

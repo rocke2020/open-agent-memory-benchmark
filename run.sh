@@ -4,6 +4,11 @@ set -euo pipefail
 
 readonly ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export PYTHONPATH="$ROOT/src${PYTHONPATH:+:$PYTHONPATH}"
+if [[ "${1:-}" == "--resources" ]]; then
+  shift
+  cd "$ROOT"
+  exec uv run --locked --group download python -m oamb.resource_workflow run "$@"
+fi
 if [[ "${1:-}" == "--oam" ]]; then
   shift
   cd "$ROOT"
@@ -40,6 +45,7 @@ usage() {
 Usage: ./run.sh [--smoke_test | --full_test] [--resume] [--dry-run]
        ./run.sh --generate-report --result-dir=DIR
        ./run.sh --oam DIR [--resume | --export-review PATH | --review-report PATH]
+       ./run.sh --resources DIR --env-file FILE [--resume]
 
 --smoke_test  Run one LME-60 question on every provider (default).
 --full_test   Run all 60 questions on every provider in parallel.

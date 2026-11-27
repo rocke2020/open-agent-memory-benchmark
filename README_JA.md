@@ -4,7 +4,7 @@
 
 ## 概要
 
-Open Agent Memory Benchmark（OAMB）は、Open Agent Memory（OAM）の独立した評価リポジトリで、LME-500 と BEAM-10M の評価手順を公開しています。データセットの準備、実行、レポートを扱います。
+Open Agent Memory Benchmark（OAMB）は、Open Agent Memory（OAM）の独立した評価リポジトリで、LME-500 と BEAM-10M の評価手順を公開しています。データセットの準備、実行、レポートを扱います。[Resources 評価](docs/resources.md)では、ViDoRe V3 HR を使って文書検索を評価します。
 
 ## OAM の評価結果
 
@@ -39,7 +39,7 @@ Past.dev は GPT-5.6 Luna で **85.03%、179/200 問通過**を公開してい�
 
 同じ 776 問と 714 文書で、**OAM の文字単位 Recall@5 は 88.45%**、Hindsight の公開結果は **87.22%** でした。同じ採点方式で、上位 5 件が注釈付きの根拠をどれだけ含むかを測定します。AMB 形式の平均検索コンテキストは、OAM が **3,702 トークン**、Hindsight が **3,821 トークン**でした。OAM は調整済みの Normal 検索とモデルによる再順位付けを使用し、回答モデルや判定モデルの呼び出しはありませんでした。[11 月 25 日の検索評価集計（UTC）](eval_results/legalbench-ragmini-20261125/README.md)
 
-[ネイティブ OAM ワークフロー](docs/native-oam.md)は `./precheck.sh --oam` と `./run.sh --oam` でLME-500 と BEAM-10M を実行します。DeepSeek Flash の回答は **max** 推論、MiniMax M3.1 Flash の LME 回答は**ネイティブ adaptive** 推論、判定は high を使います。各実行に実際の OAM リビジョンとモデル設定を記録します。新しいデプロイだけでは記録済みスコアの一致を証明できません。
+[ネイティブ OAM ワークフロー](docs/native-oam.md)は `./precheck.sh --oam` と `./run.sh --oam` で LME-500 と BEAM-10M を実行します。DeepSeek Flash の回答は **max** 推論、MiniMax M3.1 Flash の LME 回答は**ネイティブ adaptive** 推論、判定は high を使います。各実行に OAM の設定とモデルを記録します。イメージのリビジョンも実行記録とともに保管してください。新しいデプロイだけでは記録済みスコアの一致を証明できません。
 
 会話評価のレポートは 5 つの指標を個別に示します。
 
@@ -62,7 +62,7 @@ BEAM は、回答の差し控え、矛盾の解消、イベント順序、情報
 
 `./scripts/download/longmemeval.sh` で LongMemEval S をダウンロードします。`./scripts/download/beam10m.sh` は、固定された公式 BEAM-10M Parquet シャードをダウンロードし、評価時と同じ JSON シリアライズと SHA-256 で `datasets/beam/10m.json` をエクスポートします。両ヘルパーは、既存ファイルが一致しなければ保持したまま拒否します。ダウンロードしたデータセットは Git に含めません。[データセットの出典](DATASETS.md)を参照してください。
 
-[ネイティブ OAM ガイド](docs/native-oam.md)で隔離されたデプロイを準備し、`./precheck.sh --oam`、`./run.sh --oam` の順にいずれかの全データセットを実行します。両データセット用の合成診断設定もあります。新規実行は評価した OAM のリビジョンと設定を記録します。[LME-500](eval_results/lme500-20261122/README.md) と [BEAM-10M](eval_results/beam10m-20261119/README.md) のレポートには公開スコアの測定に使用した設定を記載しています。
+[ネイティブ OAM ガイド](docs/native-oam.md)で隔離されたデプロイを準備し、`./precheck.sh --oam`、`./run.sh --oam` の順にいずれかの全データセットを実行します。両データセット用の合成診断設定もあります。[LME-500](eval_results/lme500-20261122/README.md) と [BEAM-10M](eval_results/beam10m-20261127/README.md) のレポートには公開スコアの測定に使用した設定を記載しています。
 
 ## プロバイダーのバージョン
 
@@ -70,22 +70,22 @@ BEAM は、回答の差し控え、矛盾の解消、イベント順序、情報
 
 | プロバイダー | リリース | ソースコミット |
 |---|---|---|
-| Open Agent Memory（OAM） | **main ソース（製品メタデータ 0.2.0）** | `b1c5a4e540d7561d6bf422a75f6a3ef8de404528` |
+| Open Agent Memory（OAM） | **main ソース（製品メタデータ 0.2.1）** | `6861175c2a40a9792a5cd207c13351945cdc4acf` |
 
 ### OAM 開発イメージ
 
 最終 main コミットを含む OAM チェックアウトから開発イメージをビルドします。
 
 ```bash
-./provider-services/oam/build-image.sh /path/to/open-agent-memory b1c5a4e540d7561d6bf422a75f6a3ef8de404528
-docker run --rm oamb/oam:source-b1c5a4e540d7 --version
+./provider-services/oam/build-image.sh /path/to/open-agent-memory 6861175c2a40a9792a5cd207c13351945cdc4acf
+docker run --rm oamb/oam:source-6861175c2a40 --version
 ```
 
 ビルドはコミット済みソースと OAM ロックファイルを使用し、ローカルの未コミットファイルを含めません。作成されるローカルイメージは開発スナップショットであり、公開リリースイメージではありません。動作する OAM デプロイには、隔離された PostgreSQL データベース、適切な認証情報、設定済みのモデルサービスも必要です。[ネイティブ OAM の設定・実行ガイド](docs/native-oam.md)で、隔離された PostgreSQL/API/worker の準備、入力とモデルのバインド確認、チェックポイント、再開手順を確認してください。
 
 `provider-services/oam/` の評価用上書き設定は、LME-500 に共有 `small` ベクトルインデックス、BEAM-10M にユーザーごとの専用 `large` インデックスを設定します。両方とも Insights と Profile を無効にし、抽出の思考強度を low にします。評価器は LME に fast 検索、BEAM に normal 検索を要求します。これらはリクエストパラメーターであり、インデックス設定ではありません。その他の設定はイメージ内の OAM の正式設定に従います。過去の実行と一致すると主張する前に、記録されたプロトコルと照合してください。
 
-過去の評価は、32K トークンの入力上限を持つ Qwen3 埋め込みと OAM の近似トークナイザーを使用しました。現在の OAM は取り込みの分割処理に `toktok-rs` の `o200k_base` を既定で使用するため、付属のイメージと上書き設定だけでは過去の分割を再現しません。分割サイズを正確にするには、埋め込みモデル自身のトークナイザーを優先し、実際の入力・リクエスト上限を設定してください。例えば `cl100k_base` は OpenAI の `text-embedding-3` モデルに対応します。使用前に対象モデルのトークナイザー、入力形式、上限を確認してください。既定のエンコーディングがすべてのモデルに適合するわけではありません。
+過去の評価は、32K トークンの入力上限を持つ Qwen3 埋め込みと OAM の近似トークナイザーを使用しました。現在の Qwen3 設定では、埋め込み用の分割に同梱のモデルトークナイザーを使い、入力上限を 32,768 トークンに設定します。OAM の汎用カウントには `toktok-rs` の `o200k_base` を使います。
 
 現在の OAM は、取り込み分割用の `tokenizer.type` として `o200k_base`、`cl100k_base`、従来の `oam-unicode-quarter-v1` カウンター、モデル固有の `tokenizer_json` アセットをサポートします。埋め込み入力の検証には別の `models.embedding.tokenizer` 設定があります。`auto` は認識された OpenAI と Qwen3-Embedding のモデル名に適合するトークナイザーを選び、`openai` は明示的に `cl100k_base`、`qwen` は同梱の Qwen3-Embedding トークナイザーを選びます。認識可能なモデル名では、適切なバリアントを選ぶため `auto` を優先してください。トークナイザーオブジェクトでカスタム `tokenizer_json` アセットを指定することもできます。
 
@@ -93,9 +93,11 @@ docker run --rm oamb/oam:source-b1c5a4e540d7 --version
 
 ネイティブ BEAM ワークフローは、各会話の埋め込み済み検索単位が作成された後に専用インデックスを準備し、検索、回答、判定へ進みます。小規模な合成サンプルでは実際の取り込み、検索、回答、判定、オフライン HTML 閲覧を実施していますが、過去の結果や全データセットの結果とは別です。正確なコマンド、成果物の境界、現在の制約は[ワークフローガイド](docs/native-oam.md)を参照してください。
 
-## LME-500 と BEAM-10M で OAM を評価する
+## LME-500、BEAM-10M、LegalBench-RAG mini で OAM を評価する
 
-[ネイティブ OAM 設定ガイド](docs/native-oam.md)に従って OAM イメージをビルドし、非公開の `.env.oam` にモデルエンドポイントを設定して、各データセット用に別の隔離されたデプロイを起動します。別の OAM チェックアウトが製品イメージを提供し、評価はこのリポジトリから実行します。
+LegalBench-RAG mini には独立した文書検索手順を使用しました。[評価レポート](eval_results/legalbench-ragmini-20261125/README.md)と[データセットの準備](DATASETS.md#legalbench-rag-mini)を参照してください。
+
+LME-500 と BEAM-10M の評価では、[ネイティブ OAM 設定ガイド](docs/native-oam.md)に従って OAM イメージをビルドし、非公開の `.env.oam` にモデルエンドポイントを設定します。データセットごとに隔離されたデプロイを起動します。製品イメージは OAM のソースからビルドし、評価はこのリポジトリから実行します。
 
 LME 回答には [DeepSeek Flash max](configs/oam-lme500.yml) または [MiniMax M3.1 Flash ネイティブ adaptive](configs/oam-lme500-minimax-native-adaptive.yml) を選択します。両方とも DeepSeek Flash high 判定を使い、BEAM の回答も DeepSeek Flash max を使います。抽出は運用者が設定し low 推論を使います。記録されたクエリ埋め込みは Qwen3-Embedding-0.6B、1,024 次元です。[.env.oam.example](.env.oam.example) を非公開の `.env.oam` にコピーし、回答・判定で共有するエンドポイントとキー、および各役割のモデルを設定してください。エンドポイントは両方の選択モデルに対応する必要があります。モデル名は変更せず送信します。
 

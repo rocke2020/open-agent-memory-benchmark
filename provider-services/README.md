@@ -52,32 +52,10 @@ conformance and paid model evaluation remain separate benchmark work.
 **Preparation fails closed before service startup and keeps every real secret
 in the local protected environment file.**
 
-Requirements: Docker Engine with Compose, Git, Python 3, `curl`, `jq`, and
-`shasum`. vLLM-metal must expose `qwen3-embedding:0.6b` on the configured
-OpenAI-compatible endpoint, accept the native `dimensions: 1024` request, and
-support at least an 8,192-token model and scheduler batch limit. Real LLM/VLM
-credentials are needed only for the model-readiness mode and later memory evaluation. A
-service-only acceptance may use clearly named nonfunctional values and a
-`.invalid` base URL; such a run must remain `model_readiness=NOT_RUN`. Never
-reuse another provider's tracked or local config.
+Use the [LME-60 setup guide](../docs/lme60.md) to configure the private environment and run precheck. Precheck prepares the pinned dataset and Mem0 source, resolves the plan, starts services and verifies model readiness. Set a compatible OpenAI embedding endpoint or use the supported local fallback for your OS.
 
 ```bash
-cp .env.example .env
-chmod 600 .env
-# Edit the root .env and replace every change-me value.
-
-export PYTHONPATH="$PWD/src${PYTHONPATH:+:$PYTHONPATH}"
-uv run --locked python -m oamb.cli doctor configs/benchmark.yml --output outputs/tmp/provider-plan --model-env .env
-. ./provider-services/lib/plan_environment.sh
-load_plan_model_environment outputs/tmp/provider-plan/resolved-plan.json .env
-
-./provider-services/bin/provider-services doctor
-./provider-services/bin/provider-services build
-./provider-services/bin/provider-services up
-./provider-services/bin/provider-services verify --services
-./provider-services/bin/provider-services verify --model-readiness \
-  --resolved-plan /path/to/resolved-plan.json \
-  --model-env .env
+./precheck.sh
 ./provider-services/bin/provider-services status
 ```
 
@@ -101,13 +79,7 @@ across a normal restart, and an OpenViking user-bound key without benchmark-
 memory writes. `verify --model-readiness` is a potentially billable endpoint-
 readiness probe: it checks the common 1,024-dimension embedding response, a
 minimal chat response from all three provider producer roles plus the harness
-answer and judge roles, and OpenViking `/ready`. Service verification also
-proves that provider-internal model/task retries are zero. It does not execute a
-provider-native extraction path, validate structured extracted memory, or prove
-the absence of a fallback model. A separate bounded fresh-scope question run is
-therefore required for each provider before broad benchmark dispatch. v0.1 has
-no retrieval-generation role. Neither probe may run concurrently with a
-benchmark.
+answer and judge roles, and OpenViking `/ready`. Service verification checks that each provider allows 10 extraction retries and that the applicable SDK, worker and client retry settings are zero. An optional fresh-scope smoke run exercises provider-native extraction and retrieval on one question per provider. Neither verification mode may run concurrently with a benchmark.
 
 Model-readiness billing is explicitly `unavailable`, never zero. The command
 loads the immutable resolved plan, uses its per-operation timeout, and probes

@@ -25,6 +25,7 @@ dev = [
 download = [
   "httpx[socks]>=0.28,<1",
   "huggingface-hub>=1.29,<2",
+  "pypdfium2>=4.30,<6",
 ]
 
 # Comparison-ineligible Mem0 SDK profile; selected with --group mem0-sdk.

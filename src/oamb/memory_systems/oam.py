@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 import time
 from collections.abc import Callable
 from typing import Any
@@ -138,7 +140,41 @@ class OAMAdapter:
             headers={"Idempotency-Key": "oamb-" + canonical_sha256([occurrence_id, payload])},
         )
 
+    def retain_resource(
+        self, user_id: str, key: str, document_id: str, name: str, content: bytes, *, pdf: bool
+    ) -> dict[str, Any]:
+        payload = {"input_type": "document", "document_id": document_id, "update_mode": "replace"}
+        path = f"/v1/users/{quote(user_id, safe='')}/resources"
+        headers = {
+            "Idempotency-Key": "oamb-"
+            + canonical_sha256([payload, name, pdf, hashlib.sha256(content).hexdigest()])
+        }
+        if pdf:
+            return self.request(
+                "POST",
+                path,
+                key,
+                headers=headers,
+                data={"metadata": json.dumps(payload)},
+                files={"original": (name, content, "application/pdf")},
+            )
+        return self.request(
+            "POST",
+            path,
+            key,
+            headers=headers,
+            json={
+                **payload,
+                "text": content.decode("utf-8"),
+            },
+        )
+
     def wait_ready(self, user_id: str, key: str, operation_id: str) -> dict[str, Any]:
+        result = self.wait_operation(user_id, key, operation_id)
+        self.validate_ready(result)
+        return result
+
+    def wait_operation(self, user_id: str, key: str, operation_id: str) -> dict[str, Any]:
         deadline = time.monotonic() + self.timeout
         while True:
             result = self.request(
@@ -148,7 +184,6 @@ class OAMAdapter:
             )
             status = result.get("status")
             if status == "succeeded":
-                self.validate_ready(result)
                 return result
             if status not in {"pending", "processing"}:
                 raise ValueError(f"OAM operation ended with {status}")
@@ -174,6 +209,8 @@ class OAMAdapter:
         mode: str,
         generation: str,
         reference_time: str | None,
+        *,
+        context_max_tokens: int | None = None,
     ) -> dict[str, Any]:
         payload: dict[str, Any] = {
             "user_id": user_id,
@@ -182,6 +219,8 @@ class OAMAdapter:
             "include": {"chunks": True},
             "allow_partial": False,
         }
+        if context_max_tokens is not None:
+            payload["overrides"] = {"context_max_tokens": context_max_tokens}
         if reference_time:
             payload.update(reference_time=reference_time, reference_timezone="UTC")
         result = self.request("POST", "/v1/recall", key, json=payload)

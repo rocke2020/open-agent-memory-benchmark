@@ -10,9 +10,7 @@ evidence in the report.
 
 ## Supported scope
 
-Security fixes target the current development branch and the latest published
-release. Historical releases may receive a documented workaround instead of a
-backport.
+Security fixes target current OAMB source on `main`. Identify the affected OAMB commit when reporting an issue.
 
 ## Local data safety
 

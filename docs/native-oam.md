@@ -13,7 +13,7 @@ OAMB is OAM's standalone evaluation repository. Its native workflows run chronol
 
 Both profiles disable Insights, Profile and the planner and use low extraction reasoning. The full LME profiles are [MiniMax native adaptive](../configs/oam-lme500-minimax-native-adaptive.yml), the earlier same-context comparison profile, and [DeepSeek max](../configs/oam-lme500.yml), the secondary profile. [BEAM-10M](../configs/oam-beam10m.yml) uses DeepSeek max answers and high judges; recorded BEAM measurements retain their original settings. The small [LME diagnostic](../configs/oam-lme500-smoke.yml) and [BEAM diagnostic](../configs/oam-beam10m-smoke.yml) use original synthetic fixtures; their results establish execution, not benchmark accuracy.
 
-Recall requests inherit the image’s preset settings. The pinned OAM source uses `user_fact_exchange` for Fast recall (LME) and `off` for Normal recall (BEAM), with default context caps of 18,000 and 24,000 tokens respectively. The image ranks ordinary lexical matches with BM25 plus cover density.
+Recall requests inherit the image’s preset settings. OAM 0.2.1 uses the shared `user_fact_exchange` partial-match setting and caps Fast recall (LME) at 8,000 tokens and Normal recall (BEAM) at 16,000 tokens by default. The image ranks ordinary lexical matches with BM25 plus cover density.
 
 The reproduction target is the published evaluation procedure with the same models and scores close to the published results, allowing model variability and disclosed OAM version changes. The workflow includes the recorded LME templates and BEAM answer/nugget prompts, BEAM's structured JSON answer format and document-context metadata. Each profile scores one configured answer per question ID. It preserves conversation turns, roles, source dates, original questions and provider-returned context. Current OAM owns its extraction prompts, tokenizer and index behavior; record the evaluated revision and configuration. Keep new measurements separate from the saved [LME](../eval_results/lme500/README.md) and [BEAM](../eval_results/beam10m/README.md) campaigns. See [prompt provenance](../prompt-packs/README.md) and [the mainflow](designs/native-oam-reproduction.md).
 
@@ -26,18 +26,18 @@ Install the locked dependencies and build the development image from committed O
 ```bash
 export PYTHONPATH="$PWD/src${PYTHONPATH:+:$PYTHONPATH}"
 uv sync --locked --group download
-./provider-services/oam/build-image.sh /path/to/open-agent-memory b1c5a4e540d7561d6bf422a75f6a3ef8de404528
+./provider-services/oam/build-image.sh /path/to/open-agent-memory 6861175c2a40a9792a5cd207c13351945cdc4acf
 cp .env.oam.example .env.oam
 chmod 600 .env.oam
 ```
 
-Set `LLM_BASE_URL` and `LLM_API_KEY` in `.env.oam`. For OAM extraction and the default scoring bindings, set both `LLM_LIGHT_MODEL` and `LLM_DEEP_MODEL` to the provider's identifier for **`deepseek-v4.1-flash`**. The native workflow uses OpenAI-compatible Chat Completions. The light binding supplies OAM extraction and the default judge; the deep binding supplies the default answer. Published YAML may specify a common scoring model or explicit per-role model. These are operator-selected strings: OAMB passes them unchanged and does not validate names or infer equivalence.
+Set `LLM_BASE_URL` and `LLM_API_KEY` in `.env.oam` for OpenAI-compatible Chat Completions. Use your provider's **`deepseek-v4.1-flash`** request name for `LLM_LIGHT_MODEL`, which supplies OAM extraction and the fallback judge. `LLM_DEEP_MODEL` supplies the fallback answer. The supplied profiles set scoring model names in YAML. If the service uses a different request name, update the selected YAML. OAMB passes model strings through unchanged.
 
-Set `OAMB_EMBEDDING_BASE_URL`, optional `OAMB_EMBEDDING_API_KEY`, and **`OAMB_EMBEDDING_MODEL=qwen3-embedding:0.6b`** with 1,024-dimensional vectors. Using another embedding model or dimension is a separate evaluation configuration; adjust the runtime override and benchmark's `embedding_dimensions` together and disclose the change.
+Set `OAMB_EMBEDDING_BASE_URL`, optional `OAMB_EMBEDDING_API_KEY`, and **`OAMB_EMBEDDING_MODEL=qwen3-embedding:0.6b`** with 1,024-dimensional vectors. Service preparation binds this model to OAM for indexing and recall. When changing dimensions, update the OAM runtime override and the benchmark's `embedding_dimensions` together. Record model and dimension changes with the run.
 
 Use model endpoints reachable from both the host and the containers. The preparation helper maps loopback endpoints to `host.docker.internal`, as verified on Docker Desktop. On Linux, provide a container-reachable endpoint or configure the host-gateway mapping. Linux host-local model routing has not been live-verified here. Endpoints and keys remain together in private environment files; never commit those files.
 
-The image pins OAM source and its lockfile. Its base image and OS packages are not fully content-pinned, so the build does not promise identical image bytes. Current ingestion uses OAM's configured tokenizer; match the embedding model's own tokenizer and input/request limits before a large run. Changing these settings does not reproduce historical chunking.
+The image pins OAM source and its lockfile. Its base image and OS packages can change between builds. The supplied Qwen3 profile uses the bundled Qwen3 tokenizer for embedding-bound passage packing. If you change the model, match its tokenizer and request limits and record the settings.
 
 ## 2. Start an isolated service and run a small sample
 
@@ -46,7 +46,7 @@ Use a fresh output directory and Compose project name. The setup helper rejects 
 ```bash
 uv run --locked python provider-services/oam/start.py \
   --dataset lme500 --env-file .env.oam \
-  --image oamb/oam:source-b1c5a4e540d7 \
+  --image oamb/oam:source-6861175c2a40 \
   --project oamb-native-lme-example \
   --output outputs/oam-services/lme-example
 
@@ -58,7 +58,7 @@ uv run --locked python provider-services/oam/start.py \
 
 For BEAM, start a second fresh deployment with `--dataset beam10m`, a new project/output name, and use `configs/oam-beam10m-smoke.yml` in precheck. Do not switch a running deployment's dataset override. The generated client file includes the actual bootstrap tenant; tenant names are not assumed to be `default`.
 
-Precheck verifies the live API contract, resolved in-container configuration hash and profile, and one finite embedding vector of the configured dimension. It records the input fingerprint automatically with selected questions, model bindings, runtime identities and prompt identity in `plan.json`; no manual YAML checksum is required. It performs no generation calls. Run repeats runtime and embedding checks before writing an isolated user collection. The dataset and credentials must remain available at their recorded paths.
+Precheck verifies the live API contract, resolved in-container configuration hash and profile, and one finite embedding vector of the configured dimension. It records the input fingerprint, selected questions, model bindings, runtime identities and prompt identity in `plan.json`. Keep the image's `org.opencontainers.image.revision` label and the setup directory's `service.json` with the run evidence. Precheck performs no generation calls. Run repeats runtime and embedding checks before writing an isolated user collection. The dataset and credentials must remain available at their recorded paths.
 
 Run preserves source order, roles and timestamps and splits requests only to satisfy the API's message/UTF-8 byte limits. Every batch occurrence has its own stable idempotency key. It requires successful source operations with complete extraction, source/memory readiness and semantic/temporal link readiness; partial extraction fails even when the operation reports success. Failed and ambiguous artifacts remain available.
 
@@ -72,7 +72,7 @@ To start a full evaluation, supply the inputs and choose the corresponding full 
 2. Download/export BEAM-10M using `./scripts/download/beam10m.sh`. It reads the two official Parquet shards at revision `9b2096193fe74e2837e4713e483351e19817773c`, preserves row/shard order and nested fields, and writes `datasets/beam/10m.json` using the campaign's JSON serialization. The resulting SHA-256 must be `c16643a7cc7d93c1ed5509568cdd9e4c387dcd60414e68dde740b54064e68ba8`. Existing verified output is reused; mismatched output is preserved and rejected. The download is about 344 MB and the export about 1.03 GB.
 3. Set model names, reasoning efforts and operation timeout in the selected YAML. Full LME requires 500 complete histories. Full BEAM requires ten conversation owners with two questions in each of ten categories. A smaller selection must set `diagnostic: true` and must not be reported as full coverage.
 
-The earlier paired LME configuration selects `minimax-m3.1-flash` with native adaptive answer thinking and `deepseek-flash` with high judge reasoning; the secondary LME configuration selects `deepseek-flash` with max answer and high judge reasoning. BEAM also uses DeepSeek max answers and high judges. For a separate scoring experiment, YAML accepts optional `answer_model` and `judge_model` overrides; selection uses the role override first, common YAML `model` second, and the existing deep/light environment value otherwise. Overrides affect scoring only; OAM extraction keeps its runtime configuration. Embedding requests use YAML `embedding_model` when provided, otherwise `OAMB_EMBEDDING_MODEL`. No names are compared or restricted. Both scoring roles share the private `LLM_BASE_URL` and `LLM_API_KEY`. Configure another endpoint in a separate client environment when needed. For example:
+The earlier paired LME configuration selects `minimax-m3.1-flash` with native adaptive answer thinking and `deepseek-flash` with high judge reasoning. The secondary LME profile and BEAM use DeepSeek max answers and high judges. YAML selects the scoring model using `answer_model` or `judge_model` first, common `model` second, and the existing deep/light environment value otherwise. OAM extraction uses the deployed runtime configuration. YAML `embedding_model` selects the benchmark's direct readiness probe and defaults to `OAMB_EMBEDDING_MODEL`. OAM uses its service model binding for indexing and recall. Both scoring roles share the private `LLM_BASE_URL` and `LLM_API_KEY`. Configure another endpoint in a separate client environment when needed. For example,
 
 ```yaml
 answer_model: minimax-m3.1-flash
@@ -81,7 +81,7 @@ answer_effort: adaptive
 judge_effort: high
 ```
 
-Each role accepts `none`, `low`, `high`, `max` or `adaptive`. `none` sends disabled thinking; `adaptive` sends adaptive thinking; neither sends `reasoning_effort`. Explicit levels retain that field. MiniMax request names additionally request separate reasoning and adaptive thinking, preserving the migrated adapter's behavior; supplier/model support must be verified for the chosen endpoint. Only the visible final response is judged. Model names, endpoints and keys do not gate resume or completed-result reuse. OAMB does not strip provider prefixes, normalize aliases or decide whether two names denote the same model. It records the original names in plans and receipts; the operator decides model choice and result comparability. Request stage, prompt, reasoning and other non-model settings still identify accepted/unknown calls. Saved accepted results and historical BEAM evidence remain unchanged.
+Each role accepts `none`, `low`, `high`, `max` or `adaptive`. The request disables thinking for `none` and requests adaptive thinking for `adaptive`. Explicit levels send `reasoning_effort`. MiniMax request names request separate reasoning and use adaptive thinking unless the selected role disables it. Only the visible final response is judged. Scoring model names, endpoints and keys can change on resume. OAMB passes the original names through and records them in plans and receipts. Request stage, prompt, reasoning and other request settings still identify accepted and unknown calls. The operator decides model choice and result comparability.
 4. Use that full YAML with the same precheck/run commands and a fresh output directory. This starts a new evaluation; it does not reproduce or replace the historical scores.
 
 The operator owns evaluation cost. OAMB records model and indexing usage without run-wide call/token limits or token reservations. Complete valid responses are reused unchanged; truncated, empty, refused or semantically invalid responses are retained and may receive a new attempt on explicit resume. A dispatch without a known HTTP outcome blocks redispatch until its receipt is reconciled. Model requests use the provider's default response allowance; truncated responses are rejected.

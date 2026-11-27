@@ -2,7 +2,7 @@
 
 ## Overview
 
-OAMB evaluates current OAM using the published LME-500 and BEAM-10M procedure, the selected published scoring models and Qwen3 embedding model, and explicit OAM revision/configuration records. Matching exact scores is not required; comparable quality remains a measurement, not a consequence of successful execution.
+OAMB evaluates current OAM using the published LME-500 and BEAM-10M procedure, the selected published scoring models and Qwen3 embedding model, and explicit OAM configuration records. Preserve the evaluation image revision with the run evidence. Matching exact scores is not required; comparable quality remains a measurement, not a consequence of successful execution.
 
 ## 1. Inputs and prompts
 
@@ -16,7 +16,7 @@ The LME answer and judge template bytes already match the recorded campaign. The
 
 `./run.sh --oam DIR` ingests each history, waits for query readiness, retrieves, answers and judges. LME uses fast recall and BEAM normal recall. BEAM provisions the required owner index through OAM's operator command; evaluation does not inspect database query plans. OAM owns extraction prompts inside its pinned image; OAMB owns benchmark prompts. Current OAM tokenizer/index changes are disclosed rather than reverted.
 
-The headline LME profile uses `minimax-m3.1-flash` native adaptive answers and `deepseek-flash` high judges; the secondary LME profile uses `deepseek-flash` max answers and high judges. BEAM also uses DeepSeek max answers and high judges. Native YAML also supports explicit `answer_model` and `judge_model` overrides, independently of OAM extraction, and `none`, `low`, `high`, `max` or `adaptive` reasoning per scoring role. Selection is explicit role YAML, then common YAML `model`, then the existing deep/light environment value. Pass the selected string unchanged; never infer aliases or substitute a matching environment name. Embedding uses YAML `embedding_model` when provided, otherwise its existing environment value. Save resolved roles as provenance without enforcing name agreement.
+The headline LME profile uses `minimax-m3.1-flash` native adaptive answers and `deepseek-flash` high judges; the secondary LME profile uses `deepseek-flash` max answers and high judges. BEAM also uses DeepSeek max answers and high judges. Native YAML also supports explicit `answer_model` and `judge_model` overrides, independently of OAM extraction, and `none`, `low`, `high`, `max` or `adaptive` reasoning per scoring role. Selection is explicit role YAML, then common YAML `model`, then the existing deep/light environment value. Pass the selected string unchanged; never infer aliases or substitute a matching environment name. YAML `embedding_model` selects the readiness probe. OAM indexing and recall use the deployed service binding. Save resolved roles as provenance without enforcing name agreement.
 
 The shared [model parameter adapter](../../src/oamb/workloads/model_parameters.py), migrated from the private evaluator, maps `none` to disabled thinking and `adaptive` to adaptive thinking, omitting `reasoning_effort` in both cases. Explicit levels send that field; BEAM retains enabled thinking unless overridden by the selected mode. MiniMax requests retain the legacy `reasoning_split` and adaptive-thinking mapping. Only visible final content enters scoring.
 

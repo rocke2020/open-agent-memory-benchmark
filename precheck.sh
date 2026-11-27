@@ -4,6 +4,11 @@ set -euo pipefail
 
 readonly ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export PYTHONPATH="$ROOT/src${PYTHONPATH:+:$PYTHONPATH}"
+if [[ "${1:-}" == "--resources" ]]; then
+  shift
+  cd "$ROOT"
+  exec uv run --locked --group download python -m oamb.resource_workflow precheck "$@"
+fi
 if [[ "${1:-}" == "--oam" ]]; then
   shift
   cd "$ROOT"
@@ -35,6 +40,7 @@ usage() {
   cat <<'EOF'
 Usage: ./precheck.sh [--embedding-api-url URL | --no-start-embedding]
        ./precheck.sh --oam CONFIG --output DIR [--env-file FILE]
+       ./precheck.sh --resources --track {markdown,pdf} --output DIR --env-file FILE
 
 Prepare inputs, configure local files, start and verify providers, and freeze
 the exact LME-60 plan. A configured embedding URL is reused with an optional

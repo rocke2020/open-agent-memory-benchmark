@@ -35,4 +35,4 @@ The pinned event-ordering prompt includes the reference order. Excluding its 20 
 
 ## 3. Evidence availability
 
-This entry provides aggregate results. Per-question OAM contexts, model receipts and the experimental capture harness are unavailable in this repository. The [native OAMB workflow](../../docs/native-oam.md) documents its standard BEAM scoring profile. The [November 19 OAM campaign](../beam10m-20261119/README.md) remains separately documented with its own protocol, per-question scores and context counts.
+This entry provides aggregate results. All 5,281 source operations completed direct indexing and semantic linking. Of those, 5,213 recorded partial extraction coverage. The standard native OAMB workflow requires complete extraction. Per-question OAM contexts, model receipts and the experimental capture harness are unavailable in this repository. [Standard native scoring profile](../../docs/native-oam.md) · [November 19 campaign protocol and per-question evidence](../beam10m-20261119/README.md)

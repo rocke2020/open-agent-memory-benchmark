@@ -4,7 +4,7 @@
 
 ## 概览
 
-Open Agent Memory Benchmark（OAMB）是 Open Agent Memory（OAM）的独立评测仓库，提供公开的 LME-500 和 BEAM-10M 评测流程。仓库涵盖数据集准备、执行和报告。
+Open Agent Memory Benchmark（OAMB）是 Open Agent Memory（OAM）的独立评测仓库，提供公开的 LME-500 和 BEAM-10M 评测流程。仓库涵盖数据集准备、执行和报告。[Resources 评测](docs/resources.md)使用 ViDoRe V3 HR 评估文档检索。
 
 ## OAM 评测结果
 
@@ -39,7 +39,7 @@ Past.dev 公布的 GPT-5.6 Luna 结果为 **85.03%，通过 179/200 题**。另�
 
 在相同的 776 道题和 714 份文档上，**OAM 的字符级 Recall@5 为 88.45%**，Hindsight 的公布结果为 **87.22%**。两者按同一规则计算前五条结果覆盖的标注证据比例。按 AMB 格式统计的平均召回上下文分别为 **3,702** 和 **3,821 tokens**。OAM 使用调优后的 Normal 召回和模型重排，评分不调用回答或评判模型。[11 月 25 日召回评测汇总（UTC）](eval_results/legalbench-ragmini-20261125/README.md)
 
-[原生 OAM 工作流](docs/native-oam.md)通过 `./precheck.sh --oam` 和 `./run.sh --oam` 运行 LME-500 和 BEAM-10M。DeepSeek Flash 回答配置使用 **max** 推理强度，MiniMax M3.1 Flash 的 LME 回答配置使用**原生 adaptive** 推理，评判使用 high 强度。每次运行记录实际 OAM 版本和模型绑定。这些测量属于记录的评测流程，新部署不能自行证明分数一致。
+[原生 OAM 工作流](docs/native-oam.md)通过 `./precheck.sh --oam` 和 `./run.sh --oam` 运行 LME-500 和 BEAM-10M。DeepSeek Flash 回答配置使用 **max** 推理强度，MiniMax M3.1 Flash 的 LME 回答配置使用**原生 adaptive** 推理，评判使用 high 强度。每次运行记录 OAM 配置和模型绑定。请随运行证据保留镜像对应的提交。这些测量属于记录的评测流程，新部署不能自行证明分数一致。
 
 对话评测报告分别呈现五项指标：
 
@@ -62,7 +62,7 @@ BEAM 覆盖拒答、矛盾消解、事件排序、信息提取、指令遵循、
 
 运行 `./scripts/download/longmemeval.sh` 下载 LongMemEval S。运行 `./scripts/download/beam10m.sh` 下载固定版本的官方 BEAM-10M Parquet 分片，并按评测使用的精确 JSON 序列化和 SHA-256 导出 `datasets/beam/10m.json`。两个工具都会保留并拒绝现有的不匹配文件。下载的数据集不进入 Git；参见[数据集来源](DATASETS.md)。
 
-使用[原生 OAM 指南](docs/native-oam.md)准备隔离部署，再依次执行 `./precheck.sh --oam` 和 `./run.sh --oam` 运行任一完整数据集。两个数据集均提供合成诊断配置。每次新运行都会记录被评测的 OAM 版本和设置。[LME-500](eval_results/lme500-20261122/README.md) 和 [BEAM-10M](eval_results/beam10m-20261119/README.md) 报告列出了公布成绩所用的设置。
+使用[原生 OAM 指南](docs/native-oam.md)准备隔离部署，再依次执行 `./precheck.sh --oam` 和 `./run.sh --oam` 运行任一完整数据集。两个数据集均提供合成诊断配置。[LME-500](eval_results/lme500-20261122/README.md) 和 [BEAM-10M](eval_results/beam10m-20261127/README.md) 报告列出了公布成绩所用的设置。
 
 ## 提供方版本
 
@@ -70,22 +70,22 @@ BEAM 覆盖拒答、矛盾消解、事件排序、信息提取、指令遵循、
 
 | 提供方 | 发布版本 | 源码提交 |
 |---|---|---|
-| Open Agent Memory（OAM） | **main 源码（产品元数据 0.2.0）** | `b1c5a4e540d7561d6bf422a75f6a3ef8de404528` |
+| Open Agent Memory（OAM） | **main 源码（产品元数据 0.2.1）** | `6861175c2a40a9792a5cd207c13351945cdc4acf` |
 
 ### OAM 开发镜像
 
 从包含最终 main 提交的 OAM 检出目录构建开发镜像：
 
 ```bash
-./provider-services/oam/build-image.sh /path/to/open-agent-memory b1c5a4e540d7561d6bf422a75f6a3ef8de404528
-docker run --rm oamb/oam:source-b1c5a4e540d7 --version
+./provider-services/oam/build-image.sh /path/to/open-agent-memory 6861175c2a40a9792a5cd207c13351945cdc4acf
+docker run --rm oamb/oam:source-6861175c2a40 --version
 ```
 
 构建使用已提交源码和 OAM 锁文件，不包含本地未提交文件。生成的本地镜像是开发快照，并非正式发布镜像。可用的 OAM 部署还需要隔离的 PostgreSQL 数据库、相应凭据和已配置的模型服务。参见[原生 OAM 设置与执行指南](docs/native-oam.md)，准备隔离的 PostgreSQL/API/worker，并了解输入与模型绑定检查、检查点和续跑。
 
 `provider-services/oam/` 中的评测覆盖配置为 LME-500 选择共享 `small` 向量索引，为 BEAM-10M 选择 `large` 用户专属索引。两者均禁用 Insights 和 Profile，并使用 low 抽取思考强度。评测器须对 LME 请求 fast 召回，对 BEAM 请求 normal 召回；这些模式是请求参数，不是索引设置。其余设置来自镜像中的 OAM 权威配置；宣称与历史流程匹配前，须对照历史协议检查。
 
-历史评测使用输入上限为 32K tokens 的 Qwen3 嵌入和 OAM 的近似 tokenizer。当前 OAM 默认使用 `toktok-rs` 的 `o200k_base` 进行摄取打包，因此仅靠提供的镜像和覆盖配置无法重现历史分块。为提高分块计数准确性，优先使用嵌入模型自己的 tokenizer，并配置实际输入与请求限制。例如，`cl100k_base` 匹配 OpenAI 的 `text-embedding-3` 模型。使用前须检查具体模型的 tokenizer、输入格式和限制；默认编码并不适用于所有模型。
+历史评测使用输入上限为 32K tokens 的 Qwen3 嵌入和 OAM 的近似 tokenizer。当前 Qwen3 配置使用内置的模型 tokenizer 为嵌入分块计数，输入上限为 32,768 tokens。OAM 的通用计数使用 `toktok-rs` 的 `o200k_base`。
 
 当前 OAM 通过 `tokenizer.type` 支持摄取打包所需的 `o200k_base`、`cl100k_base`、旧版 `oam-unicode-quarter-v1` 计数器和模型专用 `tokenizer_json` 资源。嵌入输入校验另有 `models.embedding.tokenizer` 设置：`auto` 为已识别的 OpenAI 和 Qwen3-Embedding 模型名称选择匹配的 tokenizer；`openai` 显式选择 `cl100k_base`，`qwen` 选择内置 Qwen3-Embedding tokenizer。优先为可识别的模型名称使用 `auto`，以选择正确变体。也可用 tokenizer 对象指定自定义 `tokenizer_json` 资源。
 
@@ -93,9 +93,11 @@ docker run --rm oamb/oam:source-b1c5a4e540d7 --version
 
 原生 BEAM 工作流在每段对话的嵌入检索单元生成后创建专属索引，再执行检索、回答和评判。小规模合成样本已覆盖真实摄取、召回、回答、评判和离线 HTML 检查；这些诊断与历史结果及完整数据集结果分别记录。具体命令、制品边界和当前限制见[工作流指南](docs/native-oam.md)。
 
-## 在 LME-500 和 BEAM-10M 上评测 OAM
+## 在 LME-500、BEAM-10M 和 LegalBench-RAG mini 上评测 OAM
 
-按[原生 OAM 设置指南](docs/native-oam.md)构建 OAM 镜像，在私有 `.env.oam` 中配置模型端点，并为两个数据集分别启动隔离部署。独立的 OAM 检出目录提供产品镜像；评测在本仓库运行。
+LegalBench-RAG mini 使用独立的文档检索流程。详见[评测报告](eval_results/legalbench-ragmini-20261125/README.md)和[数据集准备](DATASETS.md#legalbench-rag-mini)。
+
+评测 LME-500 和 BEAM-10M 时，按[原生 OAM 设置指南](docs/native-oam.md)构建 OAM 镜像，在私有 `.env.oam` 中配置模型端点，并为两个数据集分别启动隔离部署。产品镜像从 OAM 源码构建，评测在本仓库运行。
 
 LME 回答可选择 [DeepSeek Flash max](configs/oam-lme500.yml) 或 [MiniMax M3.1 Flash 原生 adaptive](configs/oam-lme500-minimax-native-adaptive.yml)，两者均使用 DeepSeek Flash high 评判。BEAM 回答也使用 DeepSeek Flash max。抽取由操作方配置并使用 low 推理；记录的查询嵌入为 Qwen3-Embedding-0.6B、1,024 维。将 [.env.oam.example](.env.oam.example) 复制为私有 `.env.oam`，配置回答与评判共享的端点、密钥和各自的模型。该端点必须支持两种所选模型。模型名原样传递。
 
