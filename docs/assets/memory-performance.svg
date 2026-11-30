@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="820" height="692" viewBox="0 0 820 692" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="1014" viewBox="0 0 820 1014" role="img" aria-labelledby="title desc">
   <title id="title">Open Agent Memory benchmark scores and retrieval context</title>
-  <desc id="desc">LongMemEval S pass rate and mean context tokens: OAM Fast, 95.2% and 7,990; published Hindsight, 94.6% and 43,125. BEAM-10M mean rubric credit and mean context tokens: OAM experimental Normal, 85.24% and 11,973; published Past.dev, 85.03% and 10,467; published Hindsight, 64.08% and 27,373. LegalBench-RAG mini character Recall@5 and mean AMB-formatted context tokens: OAM document-guided Normal, 88.45% and 3,702; published Hindsight, 87.22% and 3,821. The runs use different evaluation setups. Score bars span 0 to 100 percent; context bars span 0 to 50,000 tokens.</desc>
+  <desc id="desc">LongMemEval S pass rate and mean context tokens: OAM Fast, 95.2% and 7,990; published Hindsight, 94.6% and 43,125. BEAM-10M mean rubric credit and mean context tokens: OAM experimental Normal, 85.24% and 11,973; published Past.dev, 85.03% and 10,467; published Hindsight, 64.08% and 27,373. LegalBench-RAG mini character Recall@5 and mean AMB-formatted context tokens: OAM document-guided Normal, 88.45% and 3,702; published Hindsight, 87.22% and 3,821. ViDoRe V3 Finance English, 309 queries per format across 2,942 pages: OAM Markdown nDCG@10 72.61% and Recall@10 75.66%; PDF 74.77% and 79.10%. Published Hindsight Markdown 72.46% and 75.20%; PDF 74.78% and 78.56%. The runs use different evaluation setups. Score bars span 0 to 100 percent; context bars span 0 to 50,000 tokens.</desc>
   <style>
     text { font-family: Arial, Helvetica, sans-serif; fill: #123443; }
     .card { fill: #f5f8f6; stroke: #cadbd7; }
@@ -23,7 +23,7 @@
       .oam { fill: #67d8c5; }
     }
   </style>
-  <rect class="card" x=".5" y=".5" width="819" height="691" rx="16"/>
+  <rect class="card" x=".5" y=".5" width="819" height="1013" rx="16"/>
 
   <text class="title" x="28" y="47">LongMemEval S</text>
   <text class="meta" x="28" y="70">500 questions</text>
@@ -117,5 +117,52 @@
     <rect class="baseline" x="280" y="635" width="191.88" height="10" rx="5"/>
     <rect class="baseline" x="554" y="635" width="18.19" height="10" rx="5"/>
   </g>
-  <text class="meta" x="28" y="673">Published comparisons use different evaluation setups.</text>
+
+  <line class="divider" x1="28" y1="670" x2="792" y2="670"/>
+
+  <text class="title" x="28" y="717">ViDoRe V3 Finance English</text>
+  <text class="meta" x="28" y="740">309 queries per format · 2,942 pages</text>
+  <text class="metric" text-anchor="end" x="500" y="718">nDCG@10</text>
+  <text class="metric" text-anchor="end" x="792" y="718">Recall@10</text>
+
+  <g>
+    <text class="system oam" x="28" y="779">OAM · Markdown</text>
+    <text class="value oam" x="500" y="781">72.61%</text>
+    <text class="value oam" x="792" y="781">75.66%</text>
+    <rect class="track" x="280" y="791" width="220" height="10" rx="5"/>
+    <rect class="track" x="554" y="791" width="238" height="10" rx="5"/>
+    <rect class="oam" x="280" y="791" width="159.74" height="10" rx="5"/>
+    <rect class="oam" x="554" y="791" width="180.07" height="10" rx="5"/>
+  </g>
+  <g>
+    <text class="system" x="28" y="834">Hindsight · Markdown</text>
+    <text class="meta" x="28" y="856">Published</text>
+    <text class="value" x="500" y="836">72.46%</text>
+    <text class="value" x="792" y="836">75.20%</text>
+    <rect class="track" x="280" y="846" width="220" height="10" rx="5"/>
+    <rect class="track" x="554" y="846" width="238" height="10" rx="5"/>
+    <rect class="baseline" x="280" y="846" width="159.41" height="10" rx="5"/>
+    <rect class="baseline" x="554" y="846" width="178.98" height="10" rx="5"/>
+  </g>
+  <g>
+    <text class="system oam" x="28" y="889">OAM · PDF</text>
+    <text class="value oam" x="500" y="891">74.77%</text>
+    <text class="value oam" x="792" y="891">79.10%</text>
+    <rect class="track" x="280" y="901" width="220" height="10" rx="5"/>
+    <rect class="track" x="554" y="901" width="238" height="10" rx="5"/>
+    <rect class="oam" x="280" y="901" width="164.49" height="10" rx="5"/>
+    <rect class="oam" x="554" y="901" width="188.26" height="10" rx="5"/>
+  </g>
+  <g>
+    <text class="system" x="28" y="944">Hindsight · PDF</text>
+    <text class="meta" x="28" y="966">Published</text>
+    <text class="value" x="500" y="946">74.78%</text>
+    <text class="value" x="792" y="946">78.56%</text>
+    <rect class="track" x="280" y="956" width="220" height="10" rx="5"/>
+    <rect class="track" x="554" y="956" width="238" height="10" rx="5"/>
+    <rect class="baseline" x="280" y="956" width="164.52" height="10" rx="5"/>
+    <rect class="baseline" x="554" y="956" width="186.97" height="10" rx="5"/>
+  </g>
+
+  <text class="meta" x="28" y="995">Published comparisons use different evaluation setups.</text>
 </svg>

@@ -8,7 +8,7 @@ Open Agent Memory Benchmark (OAMB) is the standalone evaluation repository for O
 
 ## OAM results
 
-![LongMemEval S, BEAM-10M, and LegalBench-RAG mini scores and mean context tokens](docs/assets/memory-performance.svg)
+![LongMemEval S, BEAM-10M, and LegalBench-RAG mini scores and mean context tokens, plus ViDoRe V3 Finance English nDCG@10 and Recall@10](docs/assets/memory-performance.svg)
 
 ### LongMemEval S
 
@@ -34,6 +34,10 @@ BEAM-10M tests complex memory across 200 questions in ten conversations of about
 Hindsight's historical AMB result was **64.08%, 147/200 passes, and 27,373 mean context tokens**. OAM scored **21.16 percentage points higher**, passed **32 more questions**, and used **56.26% fewer saved context tokens**. Their evaluation protocols, models and memory pipelines differ. [November 19 campaign and per-question scores](eval_results/beam10m-20261119/README.md)
 
 Past.dev published **85.03% and 179/200** with GPT-5.6 Luna. In a separate matched replay with adaptive MiniMax M3.1 Flash and a 12,000-token cap for both arms, OAM scored **85.49% (180/200)** and capped Past.dev saved recall scored **80.54% (172/200)**. Their actual mean context sizes were **11,973** and **10,142** tokens, respectively. [Published baselines and matched replay](eval_results/beam10m-20261127/README.md)
+
+### ViDoRe V3 Finance English
+
+On all **309 queries per format** across **2,942 pages**, OAM scored **72.61% nDCG@10 / 75.66% Recall@10** on Markdown and **74.77% / 79.10%** on PDF. The sum of the two scores led the published Hindsight result by **0.609 percentage points** on Markdown and **0.526** on PDF. Caller p95 was **2.205 vs 5.005 s** on Markdown and **4.631 vs 6.206 s** on PDF. OAM used native ranked Resource recall with an **8,000-token evidence cap**. On the 293 queries per format outside the development set, Hindsight led on the combined score and OAM still had lower p95 latency. [ViDoRe V3 Finance English method and results](eval_results/vidore-v3-finance-en-20261129/report.md)
 
 ### LegalBench-RAG mini
 

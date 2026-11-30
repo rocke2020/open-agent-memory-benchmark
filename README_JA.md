@@ -8,7 +8,7 @@ Open Agent Memory Benchmark（OAMB）は、Open Agent Memory（OAM）の独立�
 
 ## OAM の評価結果
 
-![LongMemEval S、BEAM-10M、LegalBench-RAG mini の評価スコアと平均コンテキストトークン数](docs/assets/memory-performance.svg)
+![LongMemEval S、BEAM-10M、LegalBench-RAG mini、ViDoRe V3 Finance English の評価スコアと、最初の 3 件の平均コンテキストトークン数](docs/assets/memory-performance.svg)
 
 ### LongMemEval S
 
@@ -34,6 +34,10 @@ BEAM-10M は、1 件あたり約 1,000 万トークンの会話履歴 10 件に�
 Hindsight の過去の AMB 結果は **64.08%、147/200 問通過、平均コンテキスト 27,373 トークン**でした。OAM は平均スコアが **21.16 ポイント高く**、通過数が **32 問多く**、保存済みコンテキストが平均 **56.26% 少なく**なりました。評価方式、モデル、記憶処理はそれぞれ異なります。[11 月 19 日の評価と各問のスコア](eval_results/beam10m-20261119/README.md)
 
 Past.dev は GPT-5.6 Luna で **85.03%、179/200 問通過**を公開しています。別のペア再評価では、双方に adaptive MiniMax M3.1 Flash と 12,000 トークンの上限を適用しました。OAM は **85.49%（180/200）**、上限を適用した Past.dev の保存済み検索結果は **80.54%（172/200）**でした。実測コンテキストの平均はそれぞれ **11,973** と **10,142 トークン**でした。[公開結果とペア再評価](eval_results/beam10m-20261127/README.md)
+
+### ViDoRe V3 Finance English
+
+**2,942 ページ**を対象に、各形式で全 **309 クエリ**を評価しました。OAM の **nDCG@10 / Recall@10** は、Markdown で **72.61% / 75.66%**、PDF で **74.77% / 79.10%** でした。2 指標の合計は、Hindsight の公開結果を Markdown で **0.609 ポイント**、PDF で **0.526 ポイント**上回りました。呼び出し側の p95 レイテンシーは、Markdown で **2.205 秒対 5.005 秒**、PDF で **4.631 秒対 6.206 秒**でした。OAM はページを順位付けするネイティブの Resource 検索を使用し、返却する根拠の上限を **8,000 トークン**に設定しました。各形式で開発セットに含まれない 293 クエリでは、2 指標の合計は Hindsight が上回り、p95 レイテンシーは OAM の方が低い結果でした。[ViDoRe V3 Finance English の評価方法と結果](eval_results/vidore-v3-finance-en-20261129/report.md)
 
 ### LegalBench-RAG mini
 

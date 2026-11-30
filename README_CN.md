@@ -8,7 +8,7 @@ Open Agent Memory Benchmark（OAMB）是 Open Agent Memory（OAM）的独立评�
 
 ## OAM 评测结果
 
-![LongMemEval S、BEAM-10M 与 LegalBench-RAG mini 的评测得分及平均上下文 tokens](docs/assets/memory-performance.svg)
+![LongMemEval S、BEAM-10M、LegalBench-RAG mini 和 ViDoRe V3 Finance English 的评测得分，以及前三项的平均上下文 tokens](docs/assets/memory-performance.svg)
 
 ### LongMemEval S
 
@@ -34,6 +34,10 @@ BEAM-10M 在十段每段约千万 token 的对话上用 200 道题考查复杂�
 Hindsight 的历史 AMB 结果为 **64.08%，通过 147/200 题，平均上下文为 27,373 tokens**。OAM 平均评分高 **21.16 个百分点**，多通过 **32 道题**，已保存的上下文平均少 **56.26%**。两者的评测协议、模型和记忆流程不同。[11 月 19 日评测与逐题评分](eval_results/beam10m-20261119/README.md)
 
 Past.dev 公布的 GPT-5.6 Luna 结果为 **85.03%，通过 179/200 题**。另一组配对回放对两方均使用 adaptive MiniMax M3.1 Flash，回答上下文上限均为 12,000 tokens。OAM 得分 **85.49%（180/200）**，Past.dev 的保存召回结果在应用上限后得分 **80.54%（172/200）**。两方的实际上下文均值分别为 **11,973** 和 **10,142 tokens**。[公布基线与配对回放](eval_results/beam10m-20261127/README.md)
+
+### ViDoRe V3 Finance English
+
+评测覆盖 **2,942 页**，每种格式均使用全部 **309 条查询**。OAM 在 Markdown 上的 **nDCG@10 / Recall@10 为 72.61% / 75.66%**，在 PDF 上为 **74.77% / 79.10%**。两项指标之和较 Hindsight 公布的结果分别高 **0.609 个百分点**和 **0.526 个百分点**。Markdown 的调用端 p95 延迟为 **2.205 秒对 5.005 秒**，PDF 为 **4.631 秒对 6.206 秒**。OAM 使用原生 Resource 排序召回，返回证据的上限为 **8,000 tokens**。在每种格式各自的 293 条非开发集查询上，Hindsight 的两项指标之和更高，OAM 的 p95 延迟仍更低。[ViDoRe V3 Finance English 评测方法与结果](eval_results/vidore-v3-finance-en-20261129/report.md)
 
 ### LegalBench-RAG mini
 
