@@ -2,7 +2,7 @@
 
 ## Overview
 
-OAM scored **476/500 (95.2%)** on LongMemEval S with an **8,000-token context limit** and **7,989.54 mean context tokens** across all 500 questions. Mean context fell **29.8%** from the earlier 18k evaluation. Both answering and judging used MiniMax M3.1 Flash with native adaptive reasoning. [Per-question scores and context counts](scores.csv)
+OAM scored **476/500 (95.2%)** on LongMemEval S with an **8,000-token context limit** and **7,989.54 mean context tokens** across all 500 questions. Mean context fell **29.8%** from the earlier 18k evaluation. The run reused L1 indexes built with DeepSeek Flash extraction. MiniMax M3.1 Flash answered and judged with native adaptive reasoning. [Per-question scores and context counts](scores.csv)
 
 | Metric | Fast FTS+BM25 (8k) |
 | --- | ---: |
