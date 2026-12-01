@@ -4,7 +4,7 @@ English | [简体中文](README_CN.md) | [日本語](README_JA.md)
 
 ## Overview
 
-Open Agent Memory Benchmark (OAMB) is the standalone evaluation repository for Open Agent Memory (OAM), with a publicly documented workflow for LME-500 and BEAM-10M. It covers dataset preparation, execution and reporting. The [Resources track](docs/resources.md) evaluates document retrieval on ViDoRe V3 HR.
+Open Agent Memory Benchmark (OAMB) is the standalone evaluation repository for Open Agent Memory (OAM), with a publicly documented workflow for LME-500 and BEAM-10M. It covers dataset preparation, execution and reporting. OAMB publishes document retrieval results on [ViDoRe V3 Finance English](eval_results/vidore-v3-finance-en-20261129/report.md).
 
 ## OAM results
 

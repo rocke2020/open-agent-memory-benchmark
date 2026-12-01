@@ -8,6 +8,8 @@ On all 309 English queries per format, OAM's native ranked Resource recall led t
 
 The corpus contains 2,942 pages from six annual reports. The Markdown input covers 2,923 nonblank OCR pages and 19 blank page slots. Both runs used the original English queries and graded page judgments. The Agent Memory Benchmark (AMB) scorer evaluates the first ten distinct page references. nDCG@10 rewards placing more relevant pages earlier. Recall@10 measures the fraction of judged relevant pages recovered. The combined gap is the difference between the sums of the two unrounded percentages. [Finance English dataset](https://huggingface.co/datasets/vidore/vidore_v3_finance_en) · [Pinned AMB scorer](https://github.com/vectorize-io/agent-memory-benchmark/blob/01bd83f3fa5245d6be3986cfab81fdd828f26acd/src/memory_bench/dataset/knowledge.py)
 
+We thank the ViDoRe V3 authors, annotators and maintainers for publishing the benchmark and its evaluation code. [ViDoRe V3 paper](https://arxiv.org/abs/2601.08620) · [Official ViDoRe benchmark repository](https://github.com/illuin-tech/vidore-benchmark)
+
 | Format | Retrieval system | nDCG@10 | Recall@10 | Combined gap | Caller p50 / p95 | Median returned evidence tokens |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | Markdown | OAM native, 8k | 72.6051% | 75.6632% | +0.609 pp | 1.874 / 2.205 s | 7,908 |

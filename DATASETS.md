@@ -1,10 +1,12 @@
 # Dataset Policy
 
-Repository scripts fetch frozen LongMemEval S and BEAM-10M inputs into ignored `datasets/` and reject bytes that do not match their pinned SHA-256 values. ViDoRe uses a download cache and a private run directory. Published evidence under `eval_results/` may include selected question content needed to audit a report when the upstream license permits redistribution.
+Repository scripts fetch frozen LongMemEval S and BEAM-10M inputs into ignored `datasets/` and reject bytes that do not match their pinned SHA-256 values. Published evidence under `eval_results/` may include selected question content needed to audit a report when the upstream license permits redistribution.
 
 **Native OAM evaluates full LME-500 and BEAM-10M. This is OAMB's primary task.** Use the [native OAM guide](docs/native-oam.md) to prepare and run these evaluations.
 
 The secondary task is the separate Hindsight, Mem0 and OpenViking provider comparison using the balanced LME-60 selection from LongMemEval S: ten questions from each of six types, with the same ordered 60-question manifest for every provider. See the [LME-60 comparison workflow](docs/lme60.md).
+
+For the bundled `--resources` command, see the [Resource runner guide](docs/resources.md) for its dataset and setup.
 
 OAMB does not treat benchmark data as project-owned source code. Every dataset binding must identify its authoritative source, exact revision, file hashes, license, redistribution policy, and any required local download procedure.
 
@@ -29,9 +31,11 @@ The first command installs the LongMemEval S file at revision `98d7416c24c778c2f
 
 BEAM-10M comes from [Mohammadta/BEAM-10M](https://huggingface.co/datasets/Mohammadta/BEAM-10M) at revision `9b2096193fe74e2837e4713e483351e19817773c`. The helper downloads the two pinned `data/10M-*.parquet` shards and exports rows in shard order using AMB's standard-library JSON serialization. It verifies the resulting `datasets/beam/10m.json` against campaign SHA-256 `c16643a7cc7d93c1ed5509568cdd9e4c387dcd60414e68dde740b54064e68ba8`, preserving nested fields and original questions. The Parquet download is about 344 MB and the JSON export about 1.03 GB; both remain outside Git. The full dataset is not redistributed with OAMB. Selected BEAM question/context/answer evidence under `eval_results/beam10m/` retains its upstream CC BY-SA 4.0 terms and attribution; LongMemEval evidence under `eval_results/lme500/` and `eval_results/lme60/` retains the upstream MIT notice. Repeated downloads reuse verified output unchanged; a mismatched destination is preserved and rejected.
 
-## ViDoRe V3 HR
+## ViDoRe V3 Finance English
 
-ViDoRe V3 HR uses the pinned corpus and English query and qrel snapshots listed in the [Resources guide](docs/resources.md). Precheck caches the upstream files and records SHA-256 hashes of the prepared Resource inputs in the run plan. The dataset's annotations are CC BY 4.0. The source documents and their parsed text retain each source's license. OAMB downloads these inputs and keeps them outside Git. [Dataset card and license](https://huggingface.co/datasets/vidore/vidore_v3_hr).
+The published OAM document retrieval evaluation uses all 309 English queries per format and their graded page relevance judgments across 2,942 pages from six annual reports. It compares Markdown and PDF page retrieval using native Normal recall with an 8,000-token evidence cap. [Official Finance English dataset card](https://huggingface.co/datasets/vidore/vidore_v3_finance_en) · [Evaluation method and results](eval_results/vidore-v3-finance-en-20261129/report.md)
+
+Keep the downloaded corpus and annotations outside Git. Finance English annotations and relevance judgments are CC BY 4.0. Source PDFs and their parsed text follow the respective publishers' terms. [Dataset license](https://huggingface.co/datasets/vidore/vidore_v3_finance_en#license-information) · [ViDoRe V3 paper](https://arxiv.org/abs/2601.08620) · [Upstream ViDoRe benchmark code](https://github.com/illuin-tech/vidore-benchmark)
 
 ## LegalBench-RAG mini
 

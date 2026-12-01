@@ -1,8 +1,10 @@
-# Evaluate OAM Resources with ViDoRe V3
+# Run the ViDoRe V3 HR Resource workflow
 
 ## Overview
 
-OAMB evaluates English page retrieval on ViDoRe V3 HR using OAM's Resource API and Fast recall. The two tracks use the same 1,110-page corpus, 318 queries and graded relevance labels. They measure retrieval within an 8,000-token context cap. An answer model and judge are unnecessary for these ranking metrics. [ViDoRe V3 HR](https://huggingface.co/datasets/vidore/vidore_v3_hr), [AMB scoring protocol](https://github.com/vectorize-io/agent-memory-benchmark/blob/01bd83f3fa5245d6be3986cfab81fdd828f26acd/src/memory_bench/dataset/knowledge.py#L41-L77)
+The bundled `--resources` runner loads ViDoRe V3 HR and uses OAM Fast recall. The published Finance English evaluation used native Normal recall over existing annual-report indexes. [ViDoRe V3 Finance English method and results](../eval_results/vidore-v3-finance-en-20261129/report.md)
+
+The HR runner's PDF and Markdown tracks use the same 1,110-page corpus, 318 English queries and graded relevance labels. They measure retrieval within an 8,000-token context cap. An answer model and judge are unnecessary for these ranking metrics. [ViDoRe V3 HR](https://huggingface.co/datasets/vidore/vidore_v3_hr) · [AMB scoring protocol](https://github.com/vectorize-io/agent-memory-benchmark/blob/01bd83f3fa5245d6be3986cfab81fdd828f26acd/src/memory_bench/dataset/knowledge.py#L41-L77)
 
 | Track | Input to OAM | Page identity |
 | --- | --- | --- |
@@ -22,7 +24,9 @@ resource:
 
 Create the private client environment file referenced below. Set `OAMB_OAM_BASE_URL` to the isolated API URL and `OAMB_OAM_ROOT_KEY` to that deployment's administrator key.
 
-Precheck downloads the [pinned corpus](https://huggingface.co/datasets/vidore/vidore_v3_hr/tree/0cdf0979f2c5a0fd3e335e6373b9da48a9fe3bc3) and [pinned query and qrel files](https://huggingface.co/datasets/vidore/vidore_v3_hr_mteb_format/tree/bc7d43d64815ed30f664168c8052106484aba7fd) into the Hugging Face cache. The download contains up to about 500 MB. Prepared input files, their hashes and the fixed question set stay under the requested output directory.
+Precheck downloads the pinned corpus and query files with their relevance judgments into the Hugging Face cache. The download contains up to about 500 MB. Prepared input files, their hashes and the fixed question set stay under the requested output directory. Keep these inputs outside Git. [Pinned corpus](https://huggingface.co/datasets/vidore/vidore_v3_hr/tree/0cdf0979f2c5a0fd3e335e6373b9da48a9fe3bc3) · [Pinned queries and relevance judgments](https://huggingface.co/datasets/vidore/vidore_v3_hr_mteb_format/tree/bc7d43d64815ed30f664168c8052106484aba7fd)
+
+HR annotations and relevance judgments are CC BY 4.0. Source PDFs and their parsed text follow the respective publishers' terms. [Dataset license](https://huggingface.co/datasets/vidore/vidore_v3_hr#license-information)
 
 ```bash
 ./precheck.sh --resources --track pdf --query-limit 20 \
