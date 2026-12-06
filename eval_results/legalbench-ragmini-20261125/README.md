@@ -31,4 +31,6 @@ A second full OAM run with passage-body embeddings reached 86.41% Recall@5. The 
 
 ## 3. Evidence scope
 
-This report publishes aggregate OAM measurements from a separate benchmark campaign. An independent scorer replay reproduced all 776 per-question scores from the native responses, and a separate check verified source text and locators for 3,088 returned hits. OAM's per-question responses, traces, and exact runtime bundle are outside this report. [Evaluation results index](../README.md)
+An independent scorer replay reproduced all 776 per-question scores from the native responses, and a separate check verified source text and locators for 3,088 returned hits. OAM's per-question responses, traces, and exact runtime bundle are outside this report. [Evaluation results index](../README.md)
+
+[Recorded run configuration](run-config.json) · [776 per-question metrics](scores.csv). The CSV preserves full-precision recall and saved AMB context counts; precision is rounded per question in the source artifact. Average the recall column to recompute the full-set score and count its zeros to reproduce the zero-recall total. Source matching and retrieval replay require the native responses, source text, traces and runtime bundle. The archived OAM HEAD identifies the checkout observed during the run. Equivalence to a clean build remains unverified.

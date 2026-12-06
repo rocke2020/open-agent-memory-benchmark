@@ -1,0 +1,39 @@
+{
+  "schema": "oamb-historical-run-config-v1",
+  "record_type": "historical configuration backfill; not a new run",
+  "evidence_basis": "Published campaign README unless a saved artifact is named. Unknown values are not filled from current defaults.",
+  "oamb_revision": null,
+  "oamb_revision_status": "Unknown; these campaigns used separate historical capture/scoring harnesses.",
+  "secrets": "Endpoints, credentials and machine-local identifiers omitted.",
+  "dataset_revision": "98d7416c24c778c2fee6e6f3006e7a073259d48f",
+  "dataset_sha256": "d6f21ea9d60a0d56f34a05b609c79c88a451d2ae03597821ea3d5a9678c3a442",
+  "oam_revision": null,
+  "oam_revision_status": "Exact campaign adapter and frozen runtime not published.",
+  "retrieval": {
+    "level": "fast",
+    "context_max_tokens": 8000,
+    "tokenizer": "o200k_base",
+    "lexical": "2 * ts_rank_cd + owner-local BM25",
+    "bm25_k1": 1.2,
+    "bm25_b": 0.75,
+    "channel_candidates": 64,
+    "fused_candidates": 128,
+    "source_seed_results": 36,
+    "max_results_per_pool": 96,
+    "temporal_nodes": 96,
+    "adjacent_user_context_max_chars": 1000,
+    "reranker": false,
+    "insights": false,
+    "profile": "omitted"
+  },
+  "models": {
+    "extraction": "DeepSeek Flash (retained L1; exact request identifier unknown)",
+    "answer": "minimax-m3.1-flash",
+    "judge": "minimax-m3.1-flash",
+    "reasoning": "native adaptive",
+    "reasoning_split": true
+  },
+  "prompt_revision": "7021c59c3497d1dd08d61f12fa4629be983fcfb1",
+  "public_evidence": "scores.csv permits score/context-count recomputation; context and scoring hashes do not reveal omitted contents.",
+  "reproduction_limit": "No turnkey retrieval or scoring replay: retained index, exact adapter, runtime, contexts and receipts are not included."
+}

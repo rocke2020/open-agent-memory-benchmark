@@ -1,88 +1,50 @@
 from __future__ import annotations
 
-import json
+import csv
+import statistics
 from pathlib import Path
 
-from oamb.reporting.report_analysis import parse_report_analysis
-
-REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
-PUBLIC_ROOT = REPOSITORY_ROOT / "eval_results/lme60"
-COMPARISON_NAME = "comparison-20260913-133717-82378"
-MAX_TRACKED_FILE_BYTES = 16 * 1024 * 1024
-PROVIDER_RESULTS = {
-    "hindsight": "hindsight-20260911-57-of-60/results/hindsight.json",
-    "mem0": "mem0-lme60-20260913-oamb/results/mem0.json",
-    "openviking": "openviking-lme60-20260913-ov-oamb/results/openviking.json",
-}
+RESULTS = Path(__file__).resolve().parents[1] / "eval_results"
 
 
-def _is_local_report_output(relative_path: str) -> bool:
-    parts = Path(relative_path).parts
-    if not parts:
-        return False
-    return (parts[0].startswith("comparison") and parts[0] != COMPARISON_NAME) or parts[
-        0
-    ] == "report-analysis-cache"
-
-
-def test_lme60_public_results_are_complete_and_portable() -> None:
-    files = tuple(
-        path
-        for path in sorted(PUBLIC_ROOT.rglob("*"))
-        if path.is_file() and not _is_local_report_output(path.relative_to(PUBLIC_ROOT).as_posix())
-    )
-    relative_files = tuple(path.relative_to(PUBLIC_ROOT).as_posix() for path in files)
-
-    assert "README.md" in relative_files
-    assert "case-manifest.json" in relative_files
-    assert "LICENSES/LongMemEval-MIT.txt" in relative_files
-    assert not any(
-        path.name in {"result-map-first.json", "result-map-second.json"} for path in files
-    )
-    assert all(
-        not path.is_symlink() and path.stat().st_size <= MAX_TRACKED_FILE_BYTES for path in files
-    )
-    for provider_id, relative_path in PROVIDER_RESULTS.items():
-        result = json.loads((PUBLIC_ROOT / relative_path).read_bytes())
-        assert len(result) == 60, provider_id
-
-    comparison_root = PUBLIC_ROOT / COMPARISON_NAME
-    report = json.loads((comparison_root / "report.json").read_bytes())
-    analysis_payload = (comparison_root / "report-analysis.json").read_bytes()
-
-    assert report["coverage"] == {
-        "cell_count": 3,
-        "provider_specific_result_count": 180,
-        "unique_case_count": 60,
+def test_results_index_contains_only_final_benchmark_bundles():
+    assert {path.name for path in RESULTS.iterdir() if path.is_dir()} == {
+        "lme500-20261122",
+        "beam10m-20261127",
+        "legalbench-ragmini-20261125",
+        "vidore-v3-finance-en-20261129",
     }
-    assert report["dataset_details"]["distribution_scope"] == "public"
-    assert report["dataset_details"]["license_id"] == "MIT"
-    assert report["dataset_details"]["payload_policy"] == "redistribution-allowed-under-MIT"
-    assert all(
-        key not in result
-        for cell in report["cells"]
-        for result in cell["results"]
-        for key in (
-            "model_answer",
-            "injected_context",
-            "judge_decision",
-            "answer_unavailable_reason",
-        )
-    )
-    assert all(len(question["provider_results"]) == 3 for question in report["questions"])
-    archived_manifest = json.loads((PUBLIC_ROOT / "case-manifest.json").read_bytes())
-    assert archived_manifest["manifest_hash"] == report["dataset"]["case_manifest_hash"]
-    assert [item["raw_question_id"] for item in archived_manifest["cases"]] == [
-        item["raw_question_id"] for item in report["questions"]
-    ]
-    assert any(
-        path.read_bytes() == analysis_payload
-        for path in (PUBLIC_ROOT / "report-analysis-cache").glob("*/report-analysis.json")
-    )
-    parse_report_analysis(analysis_payload, report)
 
-    public_bytes = b"\n".join(
-        path.read_bytes() for path in files if path.suffix in {".json", ".md", ".html"}
-    )
-    assert b"/Users/" not in public_bytes
-    assert b"rocke_dong" not in public_bytes
+
+def test_lme500_public_scores_reproduce_full_result_without_internal_cohorts():
+    with (RESULTS / "lme500-20261122/scores.csv").open(newline="") as stream:
+        reader = csv.DictReader(stream)
+        assert reader.fieldnames is not None and "cohort" not in reader.fieldnames
+        rows = list(reader)
+    assert len(rows) == len({row["question_id"] for row in rows}) == 500
+    assert {row["correct"] for row in rows} == {"0", "1"}
+    assert sum(int(row["correct"]) for row in rows) == 476
+    assert sum(int(row["context_tokens"]) for row in rows) == 3_994_771
+
+
+def test_beam10m_public_scores_reproduce_final_and_matched_results():
+    with (RESULTS / "beam10m-20261127/scores.csv").open(newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    assert len(rows) == len({row["question_id"] for row in rows}) == 200
+    for arm, mean, passes in (
+        ("formal_oam", 85.24, 179),
+        ("matched_oam", 85.49, 180),
+        ("matched_pastdev", 80.54, 172),
+    ):
+        scores = [float(row[f"{arm}_score"]) for row in rows]
+        assert round(100 * statistics.mean(scores), 2) == mean
+        assert sum(score >= 0.5 for score in scores) == passes
+
+
+def test_legalbench_public_scores_reproduce_character_recall():
+    with (RESULTS / "legalbench-ragmini-20261125/scores.csv").open(newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    assert len(rows) == len({row["query_id"] for row in rows}) == 776
+    recall = [float(row["character_recall_at_5"]) for row in rows]
+    assert round(100 * statistics.mean(recall), 2) == 88.45
+    assert recall.count(0) == 72

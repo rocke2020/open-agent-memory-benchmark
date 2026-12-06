@@ -1,0 +1,53 @@
+{
+  "schema": "oamb-historical-run-config-v1",
+  "record_type": "historical configuration backfill; not a new run",
+  "evidence_basis": "Published campaign README unless a saved artifact is named. Unknown values are not filled from current defaults.",
+  "oamb_revision": null,
+  "oamb_revision_status": "Unknown; these campaigns used separate historical capture/scoring harnesses.",
+  "secrets": "Endpoints, credentials and machine-local identifiers omitted.",
+  "dataset": "LegalBench-RAG mini",
+  "questions": 776,
+  "documents": 714,
+  "dataset_revision": null,
+  "dataset_revision_status": "Exact input revision not recovered; scorer revision alone does not pin dataset bytes.",
+  "scorer_revision": "01bd83f3fa5245d6be3986cfab81fdd828f26acd",
+  "oam_recorded_head": "905cba2685debebe41436aa8eb6958bcd82fa94e",
+  "oam_revision_status": "Recorded HEAD; saved runtime file hashes exist but equivalence to a clean commit is unverified.",
+  "runtime_settings": {
+    "recall_level": "normal",
+    "expect_rerank": true,
+    "config_sha256": "cdd642406b99437b2ebd42e00de721c1a2df089617a518d6f3bf0168332257c7",
+    "context_tokens": 4096,
+    "allow_skipped_abstract": true
+  },
+  "retrieval": {
+    "level": "normal",
+    "context_max_tokens": 4096,
+    "max_results": 5,
+    "fused_candidates": 144,
+    "reranker_candidates": 144,
+    "rrf_offset": 20,
+    "document_guidance": true,
+    "client_slots": 4,
+    "neighbor_radius": 3
+  },
+  "models": {
+    "embedding": "BAAI/bge-small-en-v1.5",
+    "embedding_opening_words": 40,
+    "embedding_input_limit_wordpieces": 512,
+    "reranker": "deepseek-flash",
+    "reranker_mode": "top24_primary with strict full ranking fallback",
+    "reranker_reasoning": "disabled",
+    "answer": null,
+    "judge": null
+  },
+  "indexing": {
+    "chunk_target_estimated_tokens": 384,
+    "chunk_max_estimated_tokens": 512,
+    "abstract_generation": false,
+    "source_opening_embeddings": true
+  },
+  "source_result_sha256": "3a428f773c83a4709b3fb02e7253b17f8f7fa85e5a480866f5fe63cbfb8bd083",
+  "public_evidence": "scores.csv projects all 776 saved query IDs, full-precision recall, rounded precision, context counts and timings without document text.",
+  "reproduction_limit": "CSV supports recall and zero-recall recomputation. Precision is rounded per query. Independent source/locator verification, full response text, traces, dataset bytes and runtime bundle are not included; full retrieval replay is unavailable."
+}

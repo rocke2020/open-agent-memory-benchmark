@@ -51,4 +51,4 @@ The native request builder retains the recorded BEAM JSON system/schema message,
 
 ## Saved LME-500 evaluation prompts
 
-The [Fast FTS+BM25 8k result](../eval_results/lme500-20261122/README.md) and the [archived Normal FTS 18k run](../eval_results/lme500-20261117/README.md) use AMB LongMemEval answer and category-judge templates at `7021c59c3497d1dd08d61f12fa4629be983fcfb1`. The templates above power the native OAMB workflow. The 8k public score table retains question IDs, verdicts, token counts and evidence hashes. The 18k archive also retains complete visible answers and judgments with non-prompt request settings and usage.
+The final Fast FTS+BM25 8k evaluation uses AMB LongMemEval answer and category-judge templates at `7021c59c3497d1dd08d61f12fa4629be983fcfb1`. The templates above power the native OAMB workflow. The public score table retains question IDs, verdicts, token counts and evidence hashes. [LME-500 evaluation report](../eval_results/lme500-20261122/README.md)

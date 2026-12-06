@@ -25,7 +25,7 @@ Open Agent Memory Benchmark（OAMB）是 Open Agent Memory（OAM）的独立评�
 
 两次运行使用相同的 500 道题、固定参考答案，以及 Agent Memory Benchmark（AMB）的回答和分类评判提示词模板。OAM 的记录得分高 **0.6 个百分点**，已保存格式化上下文少 **81.47%**。两者的回答模型、评判模型和记忆流程不同。Hindsight 归档提供用于计数的格式化上下文，其回答模板在可用时可使用原始召回 JSON。[比较详情](eval_results/lme500-20261122/README.md#3-published-hindsight-comparison)
 
-重新运行回答与评判模型时，评分可能变化。在一个[输入相同的 MiniMax 实例](eval_results/model-variability-20261118/README.md)中，一次回答正确，另一次回答错误；这展示了已观察到的波动，而非其发生频率。
+重新运行回答与评判模型时，评分可能变化；公布结果描述的是已记录的运行。
 
 8k 结果来自使用保留 OAM 索引的评测适配器。下文的原生工作流使用自己的评分模板。[评测设置](eval_results/lme500-20261122/README.md#1-retrieval-and-scoring)
 
@@ -33,7 +33,7 @@ Open Agent Memory Benchmark（OAMB）是 Open Agent Memory（OAM）的独立评�
 
 BEAM-10M 在十段每段约千万 token 的对话上用 200 道题考查复杂记忆能力。**OAM 的平均评分为 85.24%，通过 179/200 题**，使用 Normal 召回和仅用于本次评测的实验性原始证据恢复。已保存的回答上下文按 `o200k_base` 计数，平均 **11,973 tokens**，上限为 **12,000 tokens**。常规 Normal 平均评分为 84.49%，通过 178/200 题。[11 月 27 日汇总报告](eval_results/beam10m-20261127/README.md)
 
-Hindsight 的历史 AMB 结果为 **64.08%，通过 147/200 题，平均上下文为 27,373 tokens**。OAM 平均评分高 **21.16 个百分点**，多通过 **32 道题**，已保存的上下文平均少 **56.26%**。两项评测都覆盖同样的 200 道题。[11 月 27 日对比](eval_results/beam10m-20261127/README.md) · [11 月 19 日评测与逐题评分](eval_results/beam10m-20261119/README.md)
+Hindsight 的历史 AMB 结果为 **64.08%，通过 147/200 题，平均上下文为 27,373 tokens**。OAM 平均评分高 **21.16 个百分点**，多通过 **32 道题**，已保存的上下文平均少 **56.26%**。两项评测都覆盖同样的 200 道题。[11 月 27 日对比](eval_results/beam10m-20261127/README.md)
 
 Past.dev 公布的 GPT-5.6 Luna 结果为 **85.03%，通过 179/200 题**。另一组配对回放对两方均使用 adaptive MiniMax M3.1 Flash，回答上下文上限均为 12,000 tokens。OAM 得分 **85.49%（180/200）**，Past.dev 的保存召回结果在应用上限后得分 **80.54%（172/200）**。两方的实际上下文均值分别为 **11,973** 和 **10,142 tokens**。[公布基线与配对回放](eval_results/beam10m-20261127/README.md)
 

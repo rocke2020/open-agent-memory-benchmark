@@ -18,6 +18,7 @@ import tiktoken
 from oamb.artifacts.atomic import atomic_replace_bytes, atomic_write_bytes, sha256_file
 from oamb.contracts.ids import canonical_sha256
 from oamb.memory_systems.oam import OAMAdapter
+from oamb.reporting.run_config import checkout_provenance, resource_run_config
 from oamb.runtime.provider_env import load_t10_provider_environment
 from oamb.workloads import vidore
 
@@ -75,6 +76,7 @@ def precheck(
         root / "plan.json",
         {
             "dataset": "vidore-v3-hr",
+            **checkout_provenance(),
             "corpus_revision": vidore.CORPUS_REV,
             "labels_revision": vidore.LABELS_REV,
             "track": track,
@@ -177,6 +179,7 @@ def run(adapter: OAMAdapter, root_key: str, root: Path, *, resume: bool) -> dict
         "generation_usage": _usage(operations, "usage"),
         "embedding_usage": _usage(operations, "embedding_usage"),
     }
+    atomic_replace_bytes(root / "run-config.json", _json_bytes(resource_run_config(plan, summary)))
     atomic_replace_bytes(root / "summary.json", _json_bytes(summary))
     return summary
 

@@ -41,7 +41,7 @@ Indexing uses the deployed OAM's embedding and abstract models, plus its documen
 
 ## 2. Inspect results
 
-`summary.json` records nDCG@10, Recall@10, question coverage, mean returned context tokens, median/p95 retrieval latency, recorded indexing duration and reported usage. Generation and embedding usage are separate. Reasoning tokens are a breakdown of reported output usage when supplied by the provider. Usage coverage and null fields identify incomplete reporting.
+`summary.json` records nDCG@10, Recall@10, question coverage, mean returned context tokens, median/p95 retrieval latency, recorded indexing duration and reported usage. Generation and embedding usage are separate. `run-config.json` records the OAMB Git HEAD and dirty flag at precheck, dataset revisions, recall request settings, observable deployment limits and index configuration hash. The Resources HTTP workflow cannot inspect the OAM image revision or model bindings. Include those from the isolated deployment when publishing a result. Reasoning tokens are a breakdown of reported output usage when supplied by the provider. Usage coverage and null fields identify incomplete reporting.
 
 nDCG@10 ranks pages using their linear relevance grades, discounts lower ranks and divides by the best possible top-ten score. Recall@10 divides the number of positively judged pages retrieved in the top ten distinct pages by the total number of positively judged pages for that query. The scorer uses final recall items in response order, so the context budget and OAM's result limit affect these scores. Repeated hits on a page count once. Zero-hit queries remain in the mean.
 

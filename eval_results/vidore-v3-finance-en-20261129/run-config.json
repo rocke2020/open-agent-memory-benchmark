@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "run_date": "2026-11-29",
+  "dataset": "ViDoRe V3 Finance English",
+  "dataset_revisions": {
+    "vidore/vidore_v3_finance_en": "7f432c176d82e27546501ad8064a713ac3071809",
+    "vidore/vidore_v3_finance_en_mteb_format": "fa78cb14152b3dde8c5defdc4e3ddf50de69dfeb"
+  },
+  "scorer_revision": "01bd83f3fa5245d6be3986cfab81fdd828f26acd",
+  "build_sha256": "40b89b71ddb2111b525f43f3d97075345508845ba685efc1b0e52833cca4e41f",
+  "runtime_config_sha256": "8e00483171ba8efb2b3f848fa77f814c465b6c2a618358a3810578d51a41e746",
+  "runtime_yaml_sha256": "1d437b1f67def672a41c00479fa20e435b8bf8a05831badae11aa11dfd85130e",
+  "selection_sha256": "e16f0994dee7d0253110b81a5f7c8f560465db5d91cfb3b1f0da695ff995b744",
+  "index": {
+    "origin": "retained",
+    "original_documents": 6,
+    "corpus_pages": 2942,
+    "embedding_dimensions": 768,
+    "embedding_max_input_tokens": 8192,
+    "embedding_query_prefix": "task: search result | query: ",
+    "generate_abstract": false,
+    "index_page_embeddings": true,
+    "pdf_layout_embeddings": true
+  },
+  "recall": {
+    "method": "POST",
+    "path": "/v1/recall",
+    "level": "normal",
+    "ranked_pages": true,
+    "context_max_tokens": 8000,
+    "request_context_override": false,
+    "normal_deadline_seconds": 16,
+    "channel_candidates": 96,
+    "rerank_candidates": 64,
+    "lexical_ranker": "BM25",
+    "entity_semantic_graph": "off",
+    "pdf_visual_rerank_gate": false
+  },
+  "models": {
+    "embedding": "google/embeddinggemma-2",
+    "decision": "jev-1.14.0",
+    "reranker": "qwen3-vl-rerank"
+  },
+  "scoring": {
+    "cutoff": 10,
+    "rank_source": "first distinct native ranked page IDs",
+    "latency": "offered query arrival to complete native response",
+    "p95_method": "inclusive linear percentile",
+    "answer_calls": 0,
+    "judge_calls": 0
+  },
+  "retry_policy": {
+    "statuses": [
+      429,
+      502,
+      503,
+      504
+    ],
+    "delays_seconds": [
+      2,
+      8
+    ],
+    "budget_per_format": 20
+  },
+  "hindsight": {
+    "provider": "hindsight-knowledge",
+    "run_name": "hindsight-kb",
+    "runner_revision": "9738aa01da59cb73dae43ac0f05ea3b16a55aa99",
+    "search_revision": "80bd005fc2be5c9604a1a0c9741ea93d5ac85156",
+    "embedding": "embeddinggemma-2",
+    "reranker": "hs-decide-1-flash-mm",
+    "text_passage_tokens": 512,
+    "search_budget": "mid",
+    "archive_revision": "01bd83f3fa5245d6be3986cfab81fdd828f26acd"
+  },
+  "tracks": {
+    "markdown": {
+      "queries": 309,
+      "development_queries": 16,
+      "new_recalls": 293,
+      "offered_interval_seconds": 10,
+      "indexed_pages": 2923,
+      "blank_slots": 19,
+      "index_input": "OCR Markdown per nonblank page",
+      "jev_relevance_batches": 4,
+      "qwen_deadline_seconds": 2,
+      "qwen_text_pages": 24,
+      "qwen_thumbnail_count": 0,
+      "qwen_thumbnail_pixels": null,
+      "new_recall_retries": 0,
+      "hindsight_ingest_revision": "80bd005fc2be5c9604a1a0c9741ea93d5ac85156",
+      "source_selection_sha256": "58d1c173834f2829992dc07b9fa1ed3c4820d8cddfcb798c4f28206392811c59",
+      "oam_scoring_archive_sha256": "3b4e4cf05e8b157f32a8f583e2aeaade3dd9b62a513cf65eba80312c8091d40a",
+      "hindsight_archive_sha256": "442975e2d75652ebdd1dc4d9e0c0d3cfb5b11cba5bfa018497a31ba75aeb550a"
+    },
+    "pdf": {
+      "queries": 309,
+      "development_queries": 16,
+      "new_recalls": 293,
+      "offered_interval_seconds": 9,
+      "indexed_pages": 2942,
+      "blank_slots": 0,
+      "index_input": "native PDF with extracted text, rendered page images, and text-unit embeddings",
+      "jev_relevance_batches": 2,
+      "qwen_deadline_seconds": 4.75,
+      "qwen_text_pages": 64,
+      "qwen_thumbnail_count": 8,
+      "qwen_thumbnail_pixels": 640,
+      "new_recall_retries": 0,
+      "hindsight_ingest_revision": "fdae5ed70c7ce54f09a1f4e8a231a118707e6d44",
+      "source_selection_sha256": "b5956647831c067339466d4f5268eedde113287312089718a6f0fec02715ff33",
+      "oam_scoring_archive_sha256": "7eb49a9554e456d48087eca38cf5ff06ae6d166027500133702166fb8329f2cd",
+      "hindsight_archive_sha256": "fa669b0e73a22266c755dadd83486c35bcde0bc0142c42319f0f72381a2661c6"
+    }
+  }
+}

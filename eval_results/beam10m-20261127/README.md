@@ -20,7 +20,7 @@ DeepSeek Flash and MiniMax M3.1 Flash are among the lowest-priced vision-languag
 
 The accepted OAM judgment awarded half credit on one question whose answer mentioned the expected value alongside a different conclusion. Removing that half credit in a sensitivity check gives **84.99% and 179/200**.
 
-Against Hindsight's historical Agent Memory Benchmark (AMB) result, OAM scored **21.16 percentage points higher, passed 32 more questions, and used 56.26% fewer saved context tokens on average**. This comparison spans different prompts, answer and judge models, and memory pipelines. Hindsight used Gemini 3.1 Pro Preview for answering and Gemini 2.5 Flash Lite for judging. [Pinned Hindsight archive](https://raw.githubusercontent.com/vectorize-io/agent-memory-benchmark/5d5e8dbe56f140ad982ae61cbd73f43e100de706/outputs/beam/hindsight/single-query/10m.json.gz) · [November 19 Hindsight comparison and per-question counts](../beam10m-20261119/README.md)
+Against Hindsight's historical Agent Memory Benchmark (AMB) result, OAM scored **21.16 percentage points higher, passed 32 more questions, and used 56.26% fewer saved context tokens on average**. This comparison spans different prompts, answer and judge models, and memory pipelines. Hindsight used Gemini 3.1 Pro Preview for answering and Gemini 2.5 Flash Lite for judging. [Pinned Hindsight archive](https://raw.githubusercontent.com/vectorize-io/agent-memory-benchmark/5d5e8dbe56f140ad982ae61cbd73f43e100de706/outputs/beam/hindsight/single-query/10m.json.gz)
 
 ## 2. Matched Past.dev replay
 
@@ -37,4 +37,19 @@ The pinned event-ordering prompt includes the reference order. Excluding its 20 
 
 ## 3. Evidence availability
 
-This entry provides aggregate results. All 5,281 source operations completed direct indexing and semantic linking. Of those, 5,213 recorded partial extraction coverage. The standard native OAMB workflow requires complete extraction. Per-question OAM contexts, model receipts and the experimental capture harness are unavailable in this repository. [Standard native scoring profile](../../docs/native-oam.md) · [November 19 campaign protocol and per-question evidence](../beam10m-20261119/README.md)
+The [200 per-question outcomes](scores.csv) provide formal OAM and matched-replay scores and saved context counts. All 5,281 source operations completed direct indexing and semantic linking. Of those, 5,213 recorded partial extraction coverage. The standard native OAMB workflow requires complete extraction. Raw per-question OAM contexts, model receipts and the experimental capture harness are unavailable in this repository. [Standard native scoring profile](../../docs/native-oam.md)
+
+[Download recorded run configuration](run-config.json). This historical backfill records known settings and explicit unknowns; it is not a runnable configuration or evidence of a fresh evaluation.
+
+The CSV keeps formal OAM scores separate from matched OAM and capped Past.dev replay scores; these are not additional questions. Formal context and result hashes identify omitted evidence and cannot reconstruct it. From the repository root, recompute mean rubric credit (percent) and passes with:
+
+```bash
+python3 - <<'PY'
+import csv
+with open("eval_results/beam10m-20261127/scores.csv") as f:
+    rows = list(csv.DictReader(f))
+for arm in ("formal_oam", "matched_oam", "matched_pastdev"):
+    scores = [float(r[arm + "_score"]) for r in rows]
+    print(arm, len(scores), 100 * sum(scores) / len(scores), sum(s >= 0.5 for s in scores))
+PY
+```

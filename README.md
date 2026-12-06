@@ -25,7 +25,7 @@ OAM outscored the baselines shown on LongMemEval S and BEAM-10M on the same benc
 
 Both runs use the same 500 questions, fixed gold answers, and answer and category-judge templates from Agent Memory Benchmark (AMB). OAM scored **0.6 percentage points higher** with **81.47% fewer saved formatted context tokens**. The answer and judge models and memory pipelines differ. Hindsight's archive supplies formatted context for counting, and its answer template can use raw recall JSON when available. [Comparison details](eval_results/lme500-20261122/README.md#3-published-hindsight-comparison)
 
-Scores can vary when answer and judge models are rerun. In a [same-input MiniMax example](eval_results/model-variability-20261118/README.md), one answer was correct and another was incorrect; this illustrates observed variability, not its frequency.
+Scores can vary when answer and judge models are rerun. Published results describe the recorded run.
 
 The 8k result comes from a benchmark adapter using retained OAM indexes. The native workflow below uses its own scoring templates. [Evaluation settings](eval_results/lme500-20261122/README.md#1-retrieval-and-scoring)
 
@@ -33,7 +33,7 @@ The 8k result comes from a benchmark adapter using retained OAM indexes. The nat
 
 BEAM-10M tests complex memory across 200 questions in ten conversations of about 10 million tokens each. **OAM scored 85.24% mean rubric credit and passed 179/200 questions** using Normal retrieval with experimental, evaluation-only source recovery. The saved answer context averaged **11,973 `o200k_base` tokens** under a **12,000-token cap**. Ordinary Normal scored 84.49% and passed 178/200. [November 27 aggregate report](eval_results/beam10m-20261127/README.md)
 
-Hindsight's historical AMB result was **64.08%, 147/200 passes, and 27,373 mean context tokens**. OAM scored **21.16 percentage points higher**, passed **32 more questions**, and used **56.26% fewer saved context tokens**. Both runs cover the full 200-question split. [November 27 comparison](eval_results/beam10m-20261127/README.md) · [November 19 campaign and per-question scores](eval_results/beam10m-20261119/README.md)
+Hindsight's historical AMB result was **64.08%, 147/200 passes, and 27,373 mean context tokens**. OAM scored **21.16 percentage points higher**, passed **32 more questions**, and used **56.26% fewer saved context tokens**. Both runs cover the full 200-question split. [November 27 comparison](eval_results/beam10m-20261127/README.md)
 
 Past.dev published **85.03% and 179/200** with GPT-5.6 Luna. In a separate matched replay with adaptive MiniMax M3.1 Flash and a 12,000-token cap for both arms, OAM scored **85.49% (180/200)** and capped Past.dev saved recall scored **80.54% (172/200)**. Their actual mean context sizes were **11,973** and **10,142** tokens, respectively. [Published baselines and matched replay](eval_results/beam10m-20261127/README.md)
 

@@ -5,12 +5,9 @@ import gzip
 import hashlib
 import json
 import re
-from pathlib import Path
 from typing import Any
 
 import pytest
-
-ROOT = Path(__file__).resolve().parents[2]
 
 
 def _payload(body: bytes) -> dict:
@@ -28,67 +25,48 @@ def _payload(body: bytes) -> dict:
     return value
 
 
-@pytest.mark.parametrize(
-    ("dataset", "count", "mean", "passes"),
-    [("lme500", 500, 0.932, 466), ("beam10m", 200, 0.6155621392496391, 142)],
-)
-def test_html_replays_published_questions_without_changing_context(dataset, count, mean, passes):
-    from oamb.reporting.historical import render_historical_report
-
-    root = ROOT / "eval_results" / dataset
-    body = render_historical_report(root)
-    assert body == render_historical_report(root)
-    assert len(body) < 16 * 1024 * 1024
-    payload = _payload(body)
-    published = (root / "report.html").read_bytes()
-    assert _payload(published) == payload
-    # Compression headers may differ across supported Python/zlib platforms.
-    for pattern in (rb"<style>.*?</style>", rb"<script>.*?</script>"):
-        assert re.findall(pattern, published, re.S) == re.findall(pattern, body, re.S)
-    records = payload["arms"]["oam"]["results"]
-    assert len(records) == len({q["question_id"] for q in records}) == count
-    assert payload["arms"]["oam"]["summary"]["mean"] == pytest.approx(mean)
-    assert payload["arms"]["oam"]["summary"]["passes"] == passes
-    for name, arm in payload["arms"].items():
-        by_id = {q["question_id"]: q for q in arm["results"]}
-        for relative in payload["manifest"]["arms"][name]["files"]:
-            original = json.loads(gzip.decompress((root / relative).read_bytes()))
-            for q in original["results"]:
-                visible = by_id[q["question_id"]]
-                assert visible["context"] == q["context"]
-                assert visible["source_file"] == relative
-                assert (
-                    hashlib.sha256(visible["context"].encode()).hexdigest() == q["context_sha256"]
-                )
-                selected = q["retry"] or q["first_pass"]
-                assert visible["selected_answer"]["answer"] == selected["answer"]
-                assert visible["selected_answer"]["score"] == selected["score"]
-                assert visible["selected_answer"]["answer_effort"] == selected["answer_effort"]
-                assert "first_pass" not in visible and "retry" not in visible
-                assert visible["selected_answer"]["judgments"] == [
-                    {field: j[field] for field in ("rubric_index", "criterion", "score", "reason")}
-                    for j in selected.get("judgments", [])
-                ]
-    if dataset == "beam10m":
-        replay = payload["arms"]["hindsight-saved-context-replay"]
-        assert replay["summary"]["mean"] == pytest.approx(0.5215738636363636)
-
-
 @pytest.fixture
 def saved_evidence(tmp_path):
     root = tmp_path / "lme500"
     root.mkdir()
-    source = ROOT / "eval_results/lme500"
-    manifest = json.loads((source / "manifest.json").read_bytes())
-    relative = manifest["arms"]["oam"]["files"][0]
-    document = json.loads(gzip.decompress((source / relative).read_bytes()))
-    document["results"] = document["results"][:1]
+    context = "The saved answer context."
+    answer = {
+        "answer": "A remembered fact",
+        "score": 1,
+        "correct": True,
+        "answer_effort": "adaptive",
+        "judge_effort": "high",
+    }
+    record = {
+        "question_id": "question-001",
+        "question": "What is remembered?",
+        "gold_answers": ["A remembered fact"],
+        "rubric": [],
+        "question_type": "single-session-user",
+        "context": context,
+        "context_sha256": hashlib.sha256(context.encode()).hexdigest(),
+        "context_tokens": 5,
+        "retrieve_time_ms": 12,
+        "first_pass": answer,
+        "retry": None,
+    }
     (root / "manifest.json").write_text(
         json.dumps(
-            {"dataset": "lme500", "arms": {"oam": {"files": ["oam.json.gz"], "questions": 1}}}
+            {
+                "dataset": "lme500",
+                "arms": {
+                    "oam": {
+                        "files": ["oam.json.gz"],
+                        "questions": 1,
+                        "label": "OAM · MiniMax M3.1 Flash adaptive",
+                    },
+                },
+            }
         )
     )
-    (root / "oam.json.gz").write_bytes(gzip.compress(json.dumps(document).encode()))
+    (root / "oam.json.gz").write_bytes(
+        gzip.compress(json.dumps({"dataset": "lme500", "arm": "oam", "results": [record]}).encode())
+    )
     return root
 
 
@@ -120,49 +98,65 @@ def test_report_rejects_a_context_that_differs_from_its_saved_hash(saved_evidenc
         render_historical_report(saved_evidence)
 
 
-def test_paired_lme_labels_preserve_model_identity():
+def test_paired_lme_report_reuses_context_and_preserves_model_identity(saved_evidence):
     from oamb.reporting.historical import render_historical_report
 
-    body = render_historical_report(ROOT / "eval_results/lme500")
+    path = saved_evidence / "manifest.json"
+    manifest = json.loads(path.read_bytes())
+    manifest["arms"]["deepseek-max"] = {
+        "files": ["deepseek.json.gz"],
+        "questions": 1,
+        "label": "OAM · DeepSeek Flash max",
+    }
+    path.write_text(json.dumps(manifest))
+    original = json.loads(gzip.decompress((saved_evidence / "oam.json.gz").read_bytes()))
+    original["arm"] = "deepseek-max"
+    original["results"][0]["first_pass"].update(score=0, correct=False, answer_effort="max")
+    (saved_evidence / "deepseek.json.gz").write_bytes(gzip.compress(json.dumps(original).encode()))
+
+    body = render_historical_report(saved_evidence)
     payload = _payload(body)
     assert payload["manifest"]["arms"]["oam"]["label"] == "OAM · MiniMax M3.1 Flash adaptive"
-    assert payload["arms"]["deepseek-max"]["summary"]["passes"] == 463
+    assert payload["manifest"]["arms"]["deepseek-max"]["label"] == "OAM · DeepSeek Flash max"
+    oam = payload["arms"]["oam"]
+    deepseek = payload["arms"]["deepseek-max"]
+    assert oam["summary"]["passes"] == 1
+    assert deepseek["summary"]["passes"] == 0
+    assert deepseek["results"][0]["context_ref"] == "question-001"
+    assert deepseek["results"][0]["context"] == oam["results"][0]["context"]
+    assert deepseek["results"][0]["selected_answer"]["answer_effort"] == "max"
     assert b"data.manifest.arms[name].label" in body
 
 
-def test_report_summary_names_primary_model_and_recorded_evaluation():
+def test_report_summary_names_primary_model_and_recorded_evaluation(saved_evidence):
     from oamb.reporting.historical import render_historical_report
 
-    body = render_historical_report(ROOT / "eval_results/lme500")
+    body = render_historical_report(saved_evidence)
     assert b'node("p", label("oam") + "' in body
     assert b"Recorded evaluation" in body
     assert b"Historical evaluation" not in body
 
 
-def test_reports_show_selected_answers_without_retired_policy_controls():
+def test_report_shows_selected_answers_without_retired_policy_controls(saved_evidence):
     from oamb.reporting.historical import render_historical_report
 
-    for dataset in ("lme500", "beam10m"):
-        body = render_historical_report(ROOT / "eval_results" / dataset)
-        script = re.findall(rb"<script>(.*?)</script>", body, re.S)[0]
-        for label in (
-            b"First pass",
-            b"Policy final",
-            b"Recorded retries",
-            b"Outcome policy",
-            b"Max-effort retry",
-            b"With recorded retry",
-            b"Retry score decreased",
-        ):
-            assert label not in script
-        assert b"const attempt = q => q.selected_answer;" in script
-        assert b'node("p", "Selected saved answer"' in script
-        payload = _payload(body)
-        for arm in payload["arms"].values():
-            for q in arm["results"]:
-                selected = q["selected_answer"]
-                assert selected["answer"].strip()
-                assert hashlib.sha256(q["context"].encode()).hexdigest() == q["context_sha256"]
+    body = render_historical_report(saved_evidence)
+    script = re.findall(rb"<script>(.*?)</script>", body, re.S)[0]
+    for label in (
+        b"First pass",
+        b"Policy final",
+        b"Recorded retries",
+        b"Outcome policy",
+        b"Max-effort retry",
+        b"With recorded retry",
+        b"Retry score decreased",
+    ):
+        assert label not in script
+    assert b"const attempt = q => q.selected_answer;" in script
+    assert b'node("p", "Selected saved answer"' in script
+    question = _payload(body)["arms"]["oam"]["results"][0]
+    assert question["selected_answer"]["answer"] == "A remembered fact"
+    assert hashlib.sha256(question["context"].encode()).hexdigest() == question["context_sha256"]
 
 
 @pytest.fixture

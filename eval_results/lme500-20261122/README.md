@@ -33,26 +33,20 @@ The benchmark adapter ranked retained OAM indexes in an isolated clone. Fresh in
 
 ## 2. Earlier 18k comparison
 
-The November 17 Normal FTS archive reported **476/500**, with 497 judged answers and three disputed-reference cases carried as incorrect. Follow-up judging accepted two of the three, bringing the completed historical comparison to **478/500 (95.6%)** and **11,375.12 mean context tokens** across all 500 IDs. The 8k run accepted eight answers that failed the completed 18k comparison, lost ten, and shared fourteen incorrect judgments. [November 17 archive](../lme500-20261117/README.md)
+The November 17 Normal FTS archive reported **476/500**, with 497 judged answers and three disputed-reference cases carried as incorrect. Follow-up judging accepted two of the three, bringing the completed historical comparison to **478/500 (95.6%)** and **11,375.12 mean context tokens** across all 500 IDs. The 8k run accepted eight answers that failed the completed 18k comparison, lost ten, and shared fourteen incorrect judgments.
 
-| Question cohort | Fast FTS+BM25 (8k) | Completed Normal FTS comparison (18k) |
-| --- | ---: | ---: |
-| Hard100, first 30 | 25/30 | 26/30 |
-| Hard100, next 30 | 21/30 | 24/30 |
-| Hard100, final 40 | 37/40 | 35/40 |
-| Remaining 400 | 393/400 | 393/400 |
-| Total | **476/500** | 478/500 |
+The three 18k follow-up rows are `0a995998` (accepted, 9,438 tokens), `370a8ff4` (rejected, 12,228 tokens), and `dd2973ad` (accepted, 13,223 tokens). The other 497 rows retain their archived results. The 8k versus 18k accuracy comparison changed the ranker, recall level, and context cap together.
 
-Hard100 is the predefined 100-question subset, split into three batches. The remaining 400 questions form its complement. The three 18k follow-up rows are `0a995998` (accepted, 9,438 tokens), `370a8ff4` (rejected, 12,228 tokens), and `dd2973ad` (accepted, 13,223 tokens). The other 497 rows retain their archived results. The 8k versus 18k accuracy comparison changed the ranker, recall level, and context cap together.
-
-In a separate paired retrieval check, the 8k FTS+BM25 ranker and plain FTS used the same cap, retained indexes and query vectors for three passes per question. Across the four cohorts, the highest cohort p95 ratio for lexical retrieval was 0.99× plain FTS, including repeat-pass measurements. The highest repeat-pass end-to-end recall p95 ratio was 1.03×. The timings exclude live embedding requests. The first cohort ran over loopback HTTP and the later cohorts through the in-process API route. The plain FTS arm supplied retrieval and evidence checks at 8k. The 18k run supplied the accuracy comparison.
+In a separate paired retrieval check, the 8k FTS+BM25 ranker and plain FTS used the same cap, retained indexes and query vectors for three passes per question. Across the paired query groups, the highest lexical retrieval p95 ratio was 0.99× plain FTS, including repeat-pass measurements. The highest repeat-pass end-to-end recall p95 ratio was 1.03×. The timings exclude live embedding requests. Timings used loopback HTTP or the in-process API route. The plain FTS arm supplied retrieval and evidence checks at 8k. The 18k run supplied the accuracy comparison.
 
 ## 3. Published Hindsight comparison
 
-The recorded Hindsight run scored **473/500 (94.6%)** and averaged **43,124.55 saved formatted context tokens** on the same questions, fixed golds and AMB prompt templates. OAM's recorded 8k run scored **0.6 percentage points higher** with **81.47% fewer saved formatted context tokens**, using `o200k_base` for both counts. These are end-to-end results with different answer models, judge models and memory pipelines. Hindsight's public archive includes formatted text for counting, while its answer template can use raw recall JSON when available. [Pinned Hindsight result](https://github.com/vectorize-io/agent-memory-benchmark/blob/7021c59c3497d1dd08d61f12fa4629be983fcfb1/outputs/longmemeval/hindsight/rag/s.json.gz) · [Counting method](../lme500-20261117/README.md#3-context-latency-and-recorded-hindsight-comparison)
+The recorded Hindsight run scored **473/500 (94.6%)** and averaged **43,124.55 saved formatted context tokens** on the same questions, fixed golds and AMB prompt templates. OAM's recorded 8k run scored **0.6 percentage points higher** with **81.47% fewer saved formatted context tokens**, using `o200k_base` for both counts. These are end-to-end results with different answer models, judge models and memory pipelines. To reproduce Hindsight's reported comparison value, token-count each saved `results[].context` with tiktoken's `o200k_base.encode_ordinary` and average the 500 counts. The answer template can use raw recall JSON when available. [Pinned Hindsight result](https://github.com/vectorize-io/agent-memory-benchmark/blob/7021c59c3497d1dd08d61f12fa4629be983fcfb1/outputs/longmemeval/hindsight/rag/s.json.gz)
 
 ## 4. Inspect the result
 
-The [score table](scores.csv) contains one row per original question ID, with its scoring cohort, binary verdict (`1` for accepted and `0` for rejected), rendered context token count, and SHA-256 hashes of the exact context text and saved scoring record. Sum `correct` and average `context_tokens` to recompute the headline. The 24 rejected rows comprise 17 Hard100 questions and seven from the remaining 400. The CSV SHA-256 is `edb0058b682a66f4cca30201fc0468b1991907c167cc3c469e8d3c16186993d1`.
+The [score table](scores.csv) contains one row per original question ID, with its binary verdict (`1` for accepted and `0` for rejected), rendered context token count, and SHA-256 hashes of the exact context text and saved scoring record. Sum `correct` and average `context_tokens` to recompute the headline. The CSV SHA-256 is `28e59bd4e38f7cb1629fee1a1983af87ecfdf2fa750e584544aec577839137fa`.
 
 The cleaned LongMemEval S dataset revision is `98d7416c24c778c2fee6e6f3006e7a073259d48f` and its SHA-256 is `d6f21ea9d60a0d56f34a05b609c79c88a451d2ae03597821ea3d5a9678c3a442`. Context token counts and verdicts were checked against the saved records. Whole-context relevance review covers 400 of the 500 questions. [Dataset provenance](../../DATASETS.md)
+
+[Download recorded run configuration](run-config.json). This historical backfill records known settings and explicit unknowns; it is not a runnable configuration or evidence of a fresh evaluation.

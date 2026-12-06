@@ -1,0 +1,59 @@
+{
+  "schema": "oamb-historical-run-config-v1",
+  "record_type": "historical configuration backfill; not a new run",
+  "evidence_basis": "Published campaign README unless a saved artifact is named. Unknown values are not filled from current defaults.",
+  "oamb_revision": null,
+  "oamb_revision_status": "Unknown; these campaigns used separate historical capture/scoring harnesses.",
+  "secrets": "Endpoints, credentials and machine-local identifiers omitted.",
+  "dataset_revision": "9b2096193fe74e2837e4713e483351e19817773c",
+  "oam_revision": null,
+  "oam_revision_status": "Unknown exact frozen runtime; experimental source-recovery guard not published.",
+  "prompt_and_scorer_revision": "b3971de539aac109448f00ca124b023f2a89a7cb",
+  "retrieval": {
+    "level": "normal",
+    "context_max_tokens": 12000,
+    "tokenizer": "o200k_base",
+    "representation": "L1 facts and original passages",
+    "source_recovery": "experimental evaluation-only guard",
+    "l2": false,
+    "profile": false,
+    "knowledge_update": "benchmark time cutoff for each of 20 questions"
+  },
+  "models": {
+    "extraction": "DeepSeek Flash (exact request identifier unknown)",
+    "extraction_reasoning": "low",
+    "answer": "minimax-m3.1-flash",
+    "judge": "minimax-m3.1-flash",
+    "answer_and_judge_reasoning": "adaptive"
+  },
+  "public_evidence": "scores.csv contains 200 paired IDs, formal and matched scores, context counts and available formal receipt/context hashes.",
+  "reproduction_limit": "CSV supports aggregate score, pass and context-count recomputation. Raw contexts, answers, receipts and experimental guard/runtime are not published; hashes alone cannot replay retrieval or judging.",
+  "indexing_limit": "5213 of 5281 completed operations recorded partial extraction coverage; not standard native complete-extraction readiness.",
+  "dataset_sha256": "c16643a7cc7d93c1ed5509568cdd9e4c387dcd60414e68dde740b54064e68ba8",
+  "observed_request_options": {
+    "scope": "Accepted final question 10_knowledge_update_1 role receipts; not an assertion that every historical call used identical options.",
+    "roles": {
+      "judge": {
+        "model": "minimax-m3.1-flash",
+        "thinking": {
+          "type": "adaptive"
+        },
+        "reasoning_split": true,
+        "response_format": {
+          "type": "json_object"
+        }
+      },
+      "answer": {
+        "model": "minimax-m3.1-flash",
+        "thinking": {
+          "type": "adaptive"
+        },
+        "reasoning_split": true
+      }
+    }
+  },
+  "source_evidence_sha256": {
+    "formal_cohort": "3765b557c2a56ad96301e759952f9c7e47394dcb2d3a73ccd45b49d609d0b274",
+    "matched_cohort": "cc124a3673e43c0006b7eb45d3424b567fa99e671dc0530d38fc050be2dfa9b9"
+  }
+}

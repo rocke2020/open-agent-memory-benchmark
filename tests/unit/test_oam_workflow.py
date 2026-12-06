@@ -276,6 +276,7 @@ def test_native_evaluation_and_resume_without_spending_or_sql_audits(
         stream.write("".join(f"{key}: {value}\n" for key, value in scoring.items()))
     env = {
         "OAMB_OAM_BASE_URL": "http://oam",
+        "OAMB_OAM_CONTAINER": "fixture-oam",
         "LLM_BASE_URL": "http://model/v1",
         "LLM_API_KEY": "key",
         "OAMB_OAM_ROOT_KEY": "root-key",
@@ -364,11 +365,18 @@ def test_native_evaluation_and_resume_without_spending_or_sql_audits(
     monkeypatch.setattr(
         httpx, "Client", lambda **kwargs: real_client(transport=httpx.MockTransport(respond))
     )
-    monkeypatch.setattr(
-        subprocess,
-        "run",
-        lambda *args, **kwargs: pytest.fail("evaluation must not inspect database query plans"),
-    )
+
+    def inspect_revision(command, **kwargs):
+        if command == ["git", "rev-parse", "--verify", "HEAD"]:
+            return subprocess.CompletedProcess(command, 0, stdout="1" * 40 + "\n")
+        if command == ["git", "status", "--porcelain=v1", "--untracked-files=normal"]:
+            return subprocess.CompletedProcess(command, 0, stdout=" M src/private.py\n")
+        if command[:3] == ["docker", "inspect", "--format"] and command[-1] == "fixture-oam":
+            assert "org.opencontainers.image.revision" in command[3]
+            return subprocess.CompletedProcess(command, 0, stdout="2" * 40 + "\n")
+        pytest.fail(f"unexpected process in evaluation: {command[0]}")
+
+    monkeypatch.setattr(subprocess, "run", inspect_revision)
     output = tmp_path / "run"
     workflow.precheck(config_path, output, tmp_path / "unused.env")
     plan = json.loads((output / "plan.json").read_text())
@@ -381,12 +389,23 @@ def test_native_evaluation_and_resume_without_spending_or_sql_audits(
     workflow.run(output, resume=False)
     summary = json.loads((output / "summary.json").read_text())
     assert summary["mean_score"] == 1.0
-    assert "green tea" in (output / "report.html").read_text()
+    exported = (output / "run-config.json").read_text()
+    recorded = json.loads(exported)
+    assert recorded["oamb_revision"] == "1" * 40 and recorded["oam_revision"] == "2" * 40
+    assert recorded["oamb_checkout_dirty"] is True
+    assert "src/private.py" not in exported
+    assert {row["role"]: row["model"] for row in recorded["scoring_requests"]} == {
+        "answer": scoring.get("answer_model", "minimax-operator-answer"),
+        "judge": scoring.get("judge_model", "minimax-operator-judge"),
+    }
+    assert "green tea" in (output / "report.html").read_text() and "green tea" not in exported
+    assert "http://model" not in exported and "root-key" not in exported
     assert calls.count("/v1/retain") == 2
     assert calls.count("/v1/chat/completions") == 2
     before = list(calls)
     workflow.run(output, resume=True)
     assert calls == before
+    assert (output / "run-config.json").read_text() == exported
     env["LLM_DEEP_MODEL"] = "operator-chosen-answer"
     env["LLM_LIGHT_MODEL"] = "operator-chosen-extraction-and-judge"
     env["LLM_BASE_URL"] = "http://another-provider/v1"

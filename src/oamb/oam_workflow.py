@@ -23,6 +23,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from oamb.artifacts.atomic import atomic_replace_bytes, atomic_write_bytes
 from oamb.contracts.ids import canonical_sha256
 from oamb.memory_systems.oam import OAMAdapter, pack_messages
+from oamb.reporting.run_config import checkout_provenance, native_run_config
 from oamb.runtime.provider_env import load_t10_provider_environment
 from oamb.workloads.longmemeval import render_lme_answer_prompt, render_lme_judge_prompt
 from oamb.workloads.model_parameters import ReasoningEffort
@@ -229,6 +230,33 @@ def _operator(env: dict[str, str], args: list[str]) -> dict[str, Any]:
     return value
 
 
+def _running_oam_revision(env: dict[str, str]) -> str | None:
+    try:
+        result = subprocess.run(
+            [
+                "docker",
+                "inspect",
+                "--format",
+                '{{index .Config.Labels "org.opencontainers.image.revision"}}',
+                env["OAMB_OAM_CONTAINER"],
+            ],
+            capture_output=True,
+            text=True,
+            timeout=15,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    revision = result.stdout.strip()
+    if (
+        result.returncode == 0
+        and len(revision) == 40
+        and all(c in "0123456789abcdef" for c in revision)
+    ):
+        return revision
+    return None
+
+
 def _runtime_config(env: dict[str, str]) -> dict[str, Any]:
     code = (
         "import json,os;from oam.config import load_config;"
@@ -326,6 +354,8 @@ def precheck(config_path: Path, output: Path, env_file: Path) -> None:
     run_id = uuid4().hex
     plan = {
         "profile": "oam-native-v1",
+        **checkout_provenance(),
+        "oam_revision": _running_oam_revision(env),
         "run_id": run_id,
         "config": config.model_dump(),
         "source": str(source),
@@ -633,6 +663,7 @@ def run(root: Path, *, resume: bool) -> None:
             _run_history(root, plan, config, env, adapter, cache, history)
     results = validate_results(root, plan, histories)
     _report(root, plan, results)
+    _write(root / "run-config.json", native_run_config(root, plan), replace=True)
     _write(
         root / "summary.json",
         summarize_results(results, config),

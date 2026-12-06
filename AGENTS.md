@@ -10,7 +10,7 @@ Native OAM evaluates full LME-500 and BEAM-10M using the published procedure and
 
 The separate REST comparison evaluates Hindsight, Mem0 and OpenViking on balanced LME-60: ten questions from each of six types, producing 180 provider-specific results. Its settings and artifacts are separate from native OAM. Mem0's optional SDK profile is non-default and cannot substitute for REST evidence.
 
-Published results and their provenance are listed in [Evaluation Results](eval_results/README.md). The November 22 LME-500 evaluation used Fast FTS+BM25 with an 8,000-token context cap. Preserve historical campaigns and use separate outputs for new evaluations. Do not rerun a completed campaign merely to update documentation.
+Published results and their provenance are listed in [Evaluation Results](eval_results/README.md). The November 22 LME-500 evaluation used Fast FTS+BM25 with an 8,000-token context cap. Keep one final published bundle per dataset under `eval_results/`. Preserve older campaigns in Git history and use separate ignored outputs for new evaluations. Do not rerun a completed campaign merely to update documentation.
 
 OAMB runs from source and is identified by Git commit, without package or release versioning. Product versioning belongs to OAM.
 
