@@ -7,12 +7,17 @@ from pathlib import Path
 RESULTS = Path(__file__).resolve().parents[1] / "eval_results"
 
 
-def test_results_index_contains_only_final_benchmark_bundles():
+def test_public_results_contain_only_final_bundles_and_lme60_report():
     assert {path.name for path in RESULTS.iterdir() if path.is_dir()} == {
+        "lme60",
         "lme500-20261122",
         "beam10m-20261127",
         "legalbench-ragmini-20261125",
         "vidore-v3-finance-en-20261129",
+    }
+    lme60 = RESULTS / "lme60"
+    assert {path.relative_to(lme60).as_posix() for path in lme60.rglob("*") if path.is_file()} == {
+        "comparison-20260913-133717-82378/report.html",
     }
 
 

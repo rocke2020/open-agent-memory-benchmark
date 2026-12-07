@@ -2,7 +2,9 @@
 
 ## Overview
 
-LME-60 compares Hindsight, Mem0, and OpenViking over the same 60 LongMemEval S questions. The historical comparison included 180 judged results. Its saved artifacts remain in Git history. The run guide uses the pinned provider-service releases. [Provider releases](../provider-services/README.md#fixed-releases)
+LME-60 compares Hindsight, Mem0, and OpenViking over the same 60 LongMemEval S questions. The September 2026 comparison contains 180 judged results, and its saved run data remains in Git history. [Final LME-60 report](https://rocke2020.github.io/open-agent-memory-benchmark/eval_results/lme60/comparison-20260913-133717-82378/report.html) · [LongMemEval license](../prompt-packs/LICENSE.LongMemEval)
+
+The run guide uses the pinned provider-service releases. [Provider releases](../provider-services/README.md#fixed-releases)
 
 You need Git, Python 3.11+, `uv`, Docker with Compose, `curl`, `jq`, `shasum`, and credentials for an OpenAI-compatible model endpoint. Preparation and evaluation can make billable model calls. They create isolated provider state and preserve existing provider/database data.
 
