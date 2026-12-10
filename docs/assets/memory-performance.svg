@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="656" height="795.2" viewBox="0 0 820 994" role="img" aria-labelledby="title desc">
   <title id="title">Open Agent Memory benchmark scores and retrieval context</title>
-  <desc id="desc">LongMemEval S pass rate and mean context tokens: OAM, 95.2% and 7,990; Hindsight, 94.6% and 43,125. BEAM-10M mean rubric credit and mean context tokens: OAM, 85.24% and 11,973; Past.dev, 85.03% and 10,467; Hindsight, 64.08% and 27,373. LegalBench-RAG mini character Recall@5 and mean context tokens: OAM, 88.45% and 3,702; Hindsight, 87.22% and 3,821. ViDoRe V3 Finance English: OAM Markdown nDCG@10 72.61% and Recall@10 75.66%; PDF 74.77% and 79.10%. Hindsight Markdown 72.46% and 75.20%; PDF 74.78% and 78.56%. Score bars span 0 to 100 percent; context bars span 0 to 50,000 tokens.</desc>
+  <desc id="desc">LongMemEval S pass rate and mean context tokens: OAM, 95.2% and 7,990; Hindsight, 94.6% and 43,125. BEAM-10M mean rubric credit and mean context tokens: OAM, 84.49% and 11,973; Past.dev capped replay, 80.54% and 10,142; Hindsight, 64.08% and 27,373. LegalBench-RAG mini character Recall@5 and mean context tokens: OAM, 88.45% and 3,702; Hindsight, 87.22% and 3,821. ViDoRe V3 Finance English: OAM Markdown nDCG@10 72.61% and Recall@10 75.66%; PDF 74.77% and 79.10%. Hindsight Markdown 72.46% and 75.20%; PDF 74.78% and 78.56%. Score bars span 0 to 100 percent; context bars span 0 to 50,000 tokens.</desc>
   <style>
     text { font-family: Arial, Helvetica, sans-serif; fill: #123443; }
     .card { fill: #f5f8f6; stroke: #cadbd7; }
@@ -54,21 +54,21 @@
 
   <g>
     <text class="system oam" x="28" y="313">OAM</text>
-    <text class="value oam" x="500" y="315">85.24%</text>
+    <text class="value oam" x="500" y="315">84.49%</text>
     <text class="value oam" x="792" y="315">11,973</text>
     <rect class="track" x="280" y="325" width="220" height="10" rx="5"/>
     <rect class="track" x="554" y="325" width="238" height="10" rx="5"/>
-    <rect class="oam" x="280" y="325" width="187.53" height="10" rx="5"/>
     <rect class="oam" x="554" y="325" width="56.99" height="10" rx="5"/>
+    <rect class="oam" x="280" y="325" width="185.88" height="10" rx="5"/>
   </g>
   <g>
-    <text class="system" x="28" y="368">Past.dev</text>
-    <text class="value" x="500" y="370">85.03%</text>
-    <text class="value" x="792" y="370">10,467</text>
+    <text class="system" x="28" y="368">Past.dev (replay)</text>
+    <text class="value" x="500" y="370">80.54%</text>
+    <text class="value" x="792" y="370">10,142</text>
     <rect class="track" x="280" y="380" width="220" height="10" rx="5"/>
     <rect class="track" x="554" y="380" width="238" height="10" rx="5"/>
-    <rect class="baseline" x="280" y="380" width="187.07" height="10" rx="5"/>
-    <rect class="baseline" x="554" y="380" width="49.83" height="10" rx="5"/>
+    <rect class="baseline" x="280" y="380" width="177.19" height="10" rx="5"/>
+    <rect class="baseline" x="554" y="380" width="48.28" height="10" rx="5"/>
   </g>
   <g>
     <text class="system" x="28" y="423">Hindsight</text>

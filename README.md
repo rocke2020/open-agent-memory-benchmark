@@ -10,7 +10,7 @@ Open Agent Memory Benchmark (OAMB) is the standalone evaluation repository for O
 
 ![LongMemEval S, BEAM-10M, and LegalBench-RAG mini scores and mean context tokens, plus ViDoRe V3 Finance English nDCG@10 and Recall@10](docs/assets/memory-performance.svg)
 
-OAM outscored the baselines shown on LongMemEval S and BEAM-10M on the same benchmark questions and metrics, using two of the lowest-priced vision-language models. **DeepSeek Flash** extracted memory facts for the LongMemEval S and BEAM-10M indexes. **MiniMax M3.1 Flash** answered and judged both OAM runs.
+**DeepSeek Flash** extracted memory facts for the LongMemEval S and BEAM-10M indexes. **MiniMax M3.1 Flash** answered and judged both OAM runs.
 
 ### LongMemEval S
 
@@ -31,11 +31,11 @@ The 8k result comes from a benchmark adapter using retained OAM indexes. The nat
 
 ### BEAM-10M
 
-BEAM-10M tests complex memory across 200 questions in ten conversations of about 10 million tokens each. **OAM scored 85.24% mean rubric credit and passed 179/200 questions** using Normal retrieval with experimental, evaluation-only source recovery. The saved answer context averaged **11,973 `o200k_base` tokens** under a **12,000-token cap**. Ordinary Normal scored 84.49% and passed 178/200. [November 27 aggregate report](eval_results/beam10m-20261127/README.md)
+BEAM-10M tests complex memory across 200 questions in ten conversations of about 10 million tokens each. **OAM scored 84.49% mean rubric credit and passed 178/200 questions** with a **12,000-token retrieval context cap**. Saved answer contexts averaged **11,973 tokens**. [November 27 aggregate report](eval_results/beam10m-20261127/README.md)
 
-Hindsight's historical AMB result was **64.08%, 147/200 passes, and 27,373 mean context tokens**. OAM scored **21.16 percentage points higher**, passed **32 more questions**, and used **56.26% fewer saved context tokens**. Both runs cover the full 200-question split. [November 27 comparison](eval_results/beam10m-20261127/README.md)
+Hindsight’s historical AMB result was **64.08% with 147/200 passes**. On the same questions, OAM scored **20.41 percentage points higher** and passed **31 more questions**. The runs used different answer and judge models. [November 27 comparison](eval_results/beam10m-20261127/README.md)
 
-Past.dev published **85.03% and 179/200** with GPT-5.6 Luna. In a separate matched replay with adaptive MiniMax M3.1 Flash and a 12,000-token cap for both arms, OAM scored **85.49% (180/200)** and capped Past.dev saved recall scored **80.54% (172/200)**. Their actual mean context sizes were **11,973** and **10,142** tokens, respectively. [Published baselines and matched replay](eval_results/beam10m-20261127/README.md)
+Past.dev published **85.03% and 179/200 passes** using GPT-5.6 Luna. For a fair comparison, we replayed all 200 questions using Past.dev’s saved retrieval. The replay earned **80.54% mean rubric credit and 172/200 passes** with a 12,000-token cap and adaptive MiniMax M3.1 Flash for answering and judging. OAM’s score was **3.95 percentage points** higher than this replay score. [Published baselines and matched replay](eval_results/beam10m-20261127/README.md)
 
 ### ViDoRe V3 Finance English
 
