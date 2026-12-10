@@ -8,7 +8,7 @@ Open Agent Memory Benchmark (OAMB) is the standalone evaluation repository for O
 
 ## OAM results
 
-![LongMemEval S, BEAM-10M, and LegalBench-RAG mini scores and mean context tokens, plus ViDoRe V3 Finance English nDCG@10 and Recall@10](docs/assets/memory-performance.svg)
+![LongMemEval S, BEAM-10M, and LegalBench-RAG mini scores and mean context tokens, plus ViDoRe V3 Finance English PDF retrieval scores and 95th-percentile latency](docs/assets/memory-performance.svg)
 
 **DeepSeek Flash** extracted memory facts for the LongMemEval S and BEAM-10M indexes. **MiniMax M3.1 Flash** answered and judged both OAM runs.
 
@@ -39,7 +39,7 @@ Past.dev published **85.03% and 179/200 passes** using GPT-5.6 Luna. For a fair 
 
 ### ViDoRe V3 Finance English
 
-On all **309 queries per format** across **2,942 pages**, OAM scored **72.61% nDCG@10 / 75.66% Recall@10** on Markdown and **74.77% / 79.10%** on PDF. The sum of the two scores led the published Hindsight result by **0.609 percentage points** on Markdown and **0.526** on PDF. Caller p95 was **2.205 vs 5.005 s** on Markdown and **4.631 vs 6.206 s** on PDF. OAM used native ranked Resource recall with an **8,000-token evidence cap**. On the 293 queries per format outside the development set, Hindsight led on the combined score and OAM still had lower p95 latency. [ViDoRe V3 Finance English method and results](eval_results/vidore-v3-finance-en-20261129/report.md)
+On **309 queries** over **2,942 PDF pages**, OAM scored **74.77% nDCG@10** and **79.10% Recall@10**. Hindsight’s published PDF scores were **74.78%** and **78.56%**, respectively. The 95th-percentile retrieval time was **4.63 s** for OAM and **6.21 s** for Hindsight. OAM used an **8,000-token evidence cap**. On the 293 queries outside the development set, Hindsight had the higher sum of nDCG@10 and Recall@10, and OAM had lower p95 latency. [ViDoRe V3 Finance English method and results](eval_results/vidore-v3-finance-en-20261129/report.md)
 
 ### LegalBench-RAG mini
 

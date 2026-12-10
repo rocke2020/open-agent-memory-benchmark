@@ -8,7 +8,7 @@ Open Agent Memory Benchmark（OAMB）は、Open Agent Memory（OAM）の独立�
 
 ## OAM の評価結果
 
-![LongMemEval S、BEAM-10M、LegalBench-RAG mini、ViDoRe V3 Finance English の評価スコアと、最初の 3 件の平均コンテキストトークン数](docs/assets/memory-performance.svg)
+![LongMemEval S、BEAM-10M、LegalBench-RAG mini のスコアと平均コンテキストトークン数、および ViDoRe V3 Finance English の PDF 検索スコアと検索時間の 95 パーセンタイル](docs/assets/memory-performance.svg)
 
 両ベンチマークのインデックス構築時に **DeepSeek Flash** が記憶に残す事実を抽出し、**MiniMax M3.1 Flash** が両評価の回答と判定を行いました。
 
@@ -39,7 +39,7 @@ Past.dev が GPT-5.6 Luna を使って公表した結果は **85.03%、179/200 �
 
 ### ViDoRe V3 Finance English
 
-**2,942 ページ**を対象に、各形式で全 **309 クエリ**を評価しました。OAM の **nDCG@10 / Recall@10** は、Markdown で **72.61% / 75.66%**、PDF で **74.77% / 79.10%** でした。2 指標の合計は、Hindsight の公開結果を Markdown で **0.609 ポイント**、PDF で **0.526 ポイント**上回りました。呼び出し側の p95 レイテンシーは、Markdown で **2.205 秒対 5.005 秒**、PDF で **4.631 秒対 6.206 秒**でした。OAM はページを順位付けするネイティブの Resource 検索を使用し、返却する根拠の上限を **8,000 トークン**に設定しました。各形式で開発セットに含まれない 293 クエリでは、2 指標の合計は Hindsight が上回り、p95 レイテンシーは OAM の方が低い結果でした。[ViDoRe V3 Finance English の評価方法と結果](eval_results/vidore-v3-finance-en-20261129/report.md)
+PDF の **2,942 ページ**を対象に **309 クエリ**を評価したところ、OAM は **nDCG@10 で 74.77%**、**Recall@10 で 79.10%** を記録しました。Hindsight の公開 PDF スコアはそれぞれ **74.78%**、**78.56%** でした。検索時間の 95 パーセンタイルは OAM が **4.63 秒**、Hindsight が **6.21 秒**でした。 OAM が返す根拠の上限は **8,000 トークン**でした。開発セットに含まれない 293 クエリでは、nDCG@10 と Recall@10 の合計は Hindsight の方が高く、p95 レイテンシーは OAM の方が低くなりました。 [ViDoRe V3 Finance English の評価方法と結果](eval_results/vidore-v3-finance-en-20261129/report.md)
 
 ### LegalBench-RAG mini
 
