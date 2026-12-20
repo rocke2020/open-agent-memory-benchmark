@@ -31,7 +31,9 @@ LongMemEval S と BEAM-10M では、**DeepSeek Flash** がインデックス構�
 
 ### Chat Memory Benchmark 1.0（中国語）
 
-架空のユーザー 6 人の中国語の会話に基づく 714 問で、OAM の正答率は **93.42%（667/714）** でした。同じ設問で OpenViking 0.5.2.1 は **77.73%**、Hindsight 1.2.0 は **71.85%** でした。OAM の回答は DeepSeek Flash が採点し、他の 2 システムには Codex による初回の採点結果を使用しました。 [12 月 18 日のレポート](eval_results/chat-memory-20261218/README.md) · [採点方法](eval_results/chat-memory-20261218/README.md#1-scoring-method) · [設問別の結果](eval_results/chat-memory-20261218/scores.csv)
+架空のユーザー 6 人の中国語の会話に基づく 714 問のうち、未採点だった 2 問の採点を完了しました。初回の回答に対する OAM の正答率は **93.00%（664/714）** でした。同じ設問で OpenViking 0.5.2.1 は **77.73%**、Hindsight 1.2.0 は **71.85%** でした。OAM の回答は DeepSeek Flash が採点し、他の 2 システムには Codex による初回の採点結果を使用しました。 [12 月 18 日のレポート](eval_results/chat-memory-20261218/README.md) · [採点方法](eval_results/chat-memory-20261218/README.md#1-scoring-method) · [設問別の結果](eval_results/chat-memory-20261218/scores.csv)
+
+評価中に検索処理の不具合を 4 件修正しました。費用を抑えるため、一部の設問だけ回答を再生成して採点しました。その結果を初回の成績に反映すると **668/714（93.56%）** になります。全 714 問を再実行していないため、比較には初回の回答に対する成績 **664/714（93.00%）** を使用しています。
 
 ### BEAM-10M
 

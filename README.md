@@ -31,7 +31,9 @@ The 8k result comes from a benchmark adapter using retained OAM indexes. The nat
 
 ### Chat Memory Benchmark 1.0 (Chinese)
 
-OAM scored **93.42% (667/714)** on questions about six simulated users’ Chinese conversations. On the same questions, OpenViking 0.5.2.1 scored **77.73%** and Hindsight 1.2.0 scored **71.85%**. DeepSeek Flash graded OAM’s answers. Codex provided the initial grades for the other two systems. [December 18 report](eval_results/chat-memory-20261218/README.md) · [Scoring method](eval_results/chat-memory-20261218/README.md#1-scoring-method) · [Per-question scores](eval_results/chat-memory-20261218/scores.csv)
+OAM passed **93.00% (664/714)** of the questions about six simulated users’ Chinese conversations. The score includes grades for all 714 original answers. On the same questions, OpenViking 0.5.2.1 scored **77.73%** and Hindsight 1.2.0 scored **71.85%**. DeepSeek Flash graded OAM’s answers. Codex provided the initial grades for the other two systems. [December 18 report](eval_results/chat-memory-20261218/README.md) · [Scoring method](eval_results/chat-memory-20261218/README.md#1-scoring-method) · [Per-question scores](eval_results/chat-memory-20261218/scores.csv)
+
+During the evaluation, we fixed four retrieval bugs. Targeted rechecks raised the incremental score to **668/714 (93.56%)**. To limit costs, we did not rerun all 714 questions, so we report **664/714 (93.00%)** from the original answers.
 
 ### BEAM-10M
 

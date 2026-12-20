@@ -31,7 +31,9 @@ Open Agent Memory Benchmark（OAMB）是 Open Agent Memory（OAM）的独立评�
 
 ### Chat Memory Benchmark 1.0（中文）
 
-在基于 6 位模拟用户中文对话的 714 道题中，OAM 的整题通过率为 **93.42%（667/714）**。在同一组题目上，OpenViking 0.5.2.1 的通过率为 **77.73%**，Hindsight 1.2.0 为 **71.85%**。OAM 的回答由 DeepSeek Flash 评分，另外两个系统采用 Codex 初评结果。 [12 月 18 日报告](eval_results/chat-memory-20261218/README.md) · [计分方法](eval_results/chat-memory-20261218/README.md#1-scoring-method) · [逐题成绩](eval_results/chat-memory-20261218/scores.csv)
+这套评测围绕 6 位模拟用户的中文对话设计了 714 道题。原始答卷补齐两题判分后，OAM 的整题通过率为 **93.00%（664/714）**。在同一组题目上，OpenViking 0.5.2.1 的通过率为 **77.73%**，Hindsight 1.2.0 为 **71.85%**。OAM 的回答由 DeepSeek Flash 评分，另外两个系统采用 Codex 初评结果。 [12 月 18 日报告](eval_results/chat-memory-20261218/README.md) · [计分方法](eval_results/chat-memory-20261218/README.md#1-scoring-method) · [逐题成绩](eval_results/chat-memory-20261218/scores.csv)
+
+评测期间，我们修复了 4 个检索问题。为节省成本，修复后只对部分题目重新作答和判分，增量统计结果为 **668/714（93.56%）**。由于没有全量重跑 714 题，我们仍采用原始答卷的成绩 **664/714（93.00%）**。
 
 ### BEAM-10M
 

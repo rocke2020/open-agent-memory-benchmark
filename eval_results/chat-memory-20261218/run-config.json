@@ -1,6 +1,6 @@
 {
   "schema": "oamb-historical-run-config-v1",
-  "record_type": "Historical evaluation across development builds with four credited rechecks",
+  "record_type": "Historical evaluation across development builds with completed grading and four separate retrieval rechecks",
   "report_date": "2026-12-18",
   "oamb_revision": null,
   "oamb_revision_status": "The campaign ran outside the native OAMB workflow.",
@@ -41,7 +41,10 @@
     "questions": 714,
     "missing_verdict_credit": 0,
     "judge_max_attempts": 8,
-    "reported_pass": "Original verdict except for four credited rechecks, each using the first valid answer and judgment as detailed in README.md"
+    "reported_pass": "Baseline on all original answers. For both missing judgments, combine the first saved response’s three required decisions with logical AND and retain all error flags.",
+    "original_verdict": "December 18 record. Two missing judgments received zero credit.",
+    "incremental_pass": "Completed baseline with four targeted retrieval rechecks as detailed in README.md",
+    "submission": "https://github.com/rocke2020/chat-memory-benchmark/tree/fa41337c0c72d9bb66c897811cc1ba02258efdee/results/submissions/open-agent-memory-2026-12-18"
   },
   "comparison": {
     "summary": "results/2026-11-04-summary.json",

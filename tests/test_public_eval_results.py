@@ -34,16 +34,27 @@ def test_lme500_public_scores_reproduce_full_result_without_internal_cohorts():
     assert sum(int(row["context_tokens"]) for row in rows) == 3_994_771
 
 
-def test_chat_memory_scores_preserve_original_verdicts_and_four_rechecks():
+def test_chat_memory_scores_separate_completed_grading_from_retrieval_rechecks():
     with (RESULTS / "chat-memory-20261218/scores.csv").open(newline="") as stream:
         rows = list(csv.DictReader(stream))
     assert len(rows) == len({row["question_id"] for row in rows}) == 714
+    # Keep the published measurement columns in place for spreadsheet formulas.
+    assert list(rows[0])[5:11] == [
+        "context_tokens",
+        "answer_input_tokens",
+        "partial_readiness",
+        "recall_1_ms",
+        "recall_2_ms",
+        "recall_3_ms",
+    ]
     assert {row["original_verdict"] for row in rows} == {"pass", "miss", "no_verdict"}
     assert sum(row["original_verdict"] == "pass" for row in rows) == 663
-    assert {row["question_id"] for row in rows if row["original_verdict"] == "no_verdict"} == {
-        "P17-CASE-010/d00",
-        "P17-CASE-010/d45",
-    }
+    completed = {"P17-CASE-010/d00": "0", "P17-CASE-010/d45": "1"}
+    assert {
+        row["question_id"]: row["reported_pass"]
+        for row in rows
+        if row["original_verdict"] == "no_verdict"
+    } == completed
     recovered = {
         "P12-NEW-005/d03",
         "P12-NEW-005/d45",
@@ -51,11 +62,14 @@ def test_chat_memory_scores_preserve_original_verdicts_and_four_rechecks():
         "P17-CASE-008/d15",
     }
     for row in rows:
-        if row["question_id"] in recovered:
-            assert row["original_verdict"] == "miss" and row["reported_pass"] == "1"
-        else:
+        if row["question_id"] not in completed:
             assert row["reported_pass"] == str(int(row["original_verdict"] == "pass"))
-    assert sum(int(row["reported_pass"]) for row in rows) == 667
+        if row["question_id"] in recovered:
+            assert row["original_verdict"] == "miss" and row["incremental_pass"] == "1"
+        else:
+            assert row["incremental_pass"] == row["reported_pass"]
+    assert sum(int(row["reported_pass"]) for row in rows) == 664
+    assert sum(int(row["incremental_pass"]) for row in rows) == 668
     assert sum(int(row["context_tokens"]) for row in rows) == 7_688_614
     samples = sorted(float(row[f"recall_{i}_ms"]) for row in rows for i in (1, 2, 3))
     assert round(statistics.median(samples), 1) == 197.2
