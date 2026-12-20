@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import csv
+import math
 import statistics
 from pathlib import Path
 
@@ -12,6 +13,7 @@ def test_public_results_contain_only_final_bundles_and_lme60_report():
         "lme60",
         "lme500-20261122",
         "beam10m-20261127",
+        "chat-memory-20261218",
         "legalbench-ragmini-20261125",
         "vidore-v3-finance-en-20261129",
     }
@@ -30,6 +32,34 @@ def test_lme500_public_scores_reproduce_full_result_without_internal_cohorts():
     assert {row["correct"] for row in rows} == {"0", "1"}
     assert sum(int(row["correct"]) for row in rows) == 476
     assert sum(int(row["context_tokens"]) for row in rows) == 3_994_771
+
+
+def test_chat_memory_scores_preserve_original_verdicts_and_four_rechecks():
+    with (RESULTS / "chat-memory-20261218/scores.csv").open(newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    assert len(rows) == len({row["question_id"] for row in rows}) == 714
+    assert {row["original_verdict"] for row in rows} == {"pass", "miss", "no_verdict"}
+    assert sum(row["original_verdict"] == "pass" for row in rows) == 663
+    assert {row["question_id"] for row in rows if row["original_verdict"] == "no_verdict"} == {
+        "P17-CASE-010/d00",
+        "P17-CASE-010/d45",
+    }
+    recovered = {
+        "P12-NEW-005/d03",
+        "P12-NEW-005/d45",
+        "P14-CASE-added-story/d15",
+        "P17-CASE-008/d15",
+    }
+    for row in rows:
+        if row["question_id"] in recovered:
+            assert row["original_verdict"] == "miss" and row["reported_pass"] == "1"
+        else:
+            assert row["reported_pass"] == str(int(row["original_verdict"] == "pass"))
+    assert sum(int(row["reported_pass"]) for row in rows) == 667
+    assert sum(int(row["context_tokens"]) for row in rows) == 7_688_614
+    samples = sorted(float(row[f"recall_{i}_ms"]) for row in rows for i in (1, 2, 3))
+    assert round(statistics.median(samples), 1) == 197.2
+    assert round(samples[math.ceil(0.95 * len(samples)) - 1], 1) == 278.8
 
 
 def test_beam10m_public_scores_reproduce_final_and_matched_results():

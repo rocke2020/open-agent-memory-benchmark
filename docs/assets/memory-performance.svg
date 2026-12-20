@@ -1,6 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="656" height="707.2" viewBox="0 0 820 884" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="656" height="936" viewBox="0 0 820 1170" role="img" aria-labelledby="title desc">
   <title id="title">Open Agent Memory benchmark scores, retrieval context and latency</title>
-  <desc id="desc">LongMemEval S pass rate and mean context tokens: OAM, 95.2% and 7,990; Hindsight, 94.6% and 43,125. BEAM-10M mean rubric credit and mean context tokens: OAM, 84.49% and 11,973; Past.dev capped replay, 80.54% and 10,142; Hindsight, 64.08% and 27,373. LegalBench-RAG mini character Recall@5 and mean context tokens: OAM, 88.45% and 3,702; Hindsight, 87.22% and 3,821. ViDoRe V3 Finance English PDF nDCG@10 and Recall@10: OAM, 74.77% and 79.10%; Hindsight, 74.78% and 78.56%. PDF p95 retrieval latency: OAM, 4.63 s; Hindsight, 6.21 s. Score bars span 0 to 100 percent; context bars span 0 to 50,000 tokens.</desc>
+  <desc id="desc">LongMemEval S pass rate and mean context tokens: OAM, 95.2% and 7,990; Hindsight, 94.6% and 43,125.
+    On Chat Memory Benchmark 1.0 in Chinese, DeepSeek Flash graded OAM at 93.42% (667/714). Codex graded OpenViking 0.5.2.1 at 77.73% (555/714) and Hindsight 1.2.0 at 71.85% (513/714). Original OAM retrieval took 197.2 ms at the median and 278.8 ms at the 95th percentile.
+    BEAM-10M mean rubric credit and mean context tokens: OAM, 84.49% and 11,973; Past.dev capped replay, 80.54% and 10,142; Hindsight, 64.08% and 27,373. LegalBench-RAG mini character Recall@5 and mean context tokens: OAM, 88.45% and 3,702; Hindsight, 87.22% and 3,821. ViDoRe V3 Finance English PDF nDCG@10 and Recall@10: OAM, 74.77% and 79.10%; Hindsight, 74.78% and 78.56%. PDF p95 retrieval latency: OAM, 4.63 s; Hindsight, 6.21 s. Score bars span 0 to 100 percent. Pass counts are out of 714. Context bars span 0 to 50,000 tokens.</desc>
   <style>
     text { font-family: Arial, Helvetica, sans-serif; fill: #123443; }
     .card { fill: #f5f8f6; stroke: #cadbd7; }
@@ -22,7 +24,7 @@
       .oam { fill: #67d8c5; }
     }
   </style>
-  <rect class="card" x=".5" y=".5" width="819" height="883" rx="16"/>
+  <rect class="card" x=".5" y=".5" width="819" height="1169" rx="16"/>
 
   <text class="title" x="28" y="47">LongMemEval S</text>
   <text class="metric" x="280" y="48">Pass rate</text>
@@ -47,6 +49,45 @@
     <rect class="baseline" x="554" y="176" width="205.27" height="10" rx="5"/>
   </g>
 
+  <line class="divider" x1="28" y1="212" x2="792" y2="212"/>
+
+  <g id="chat-memory">
+    <text class="title" x="28" y="251">Chat Memory Benchmark 1.0</text>
+    <text class="metric" text-anchor="end" x="500" y="252">Pass rate</text>
+    <text class="metric" text-anchor="end" x="792" y="252">Passes</text>
+    <text class="note" x="28" y="282">Chinese conversations. DeepSeek Flash graded OAM. Codex graded the other runs.</text>
+
+    <g>
+      <text class="system oam" x="28" y="313">OAM</text>
+      <text class="value oam" x="500" y="315">93.42%</text>
+      <text class="value oam" x="792" y="315">667/714</text>
+      <rect class="track" x="280" y="325" width="220" height="10" rx="5"/>
+      <rect class="track" x="554" y="325" width="238" height="10" rx="5"/>
+      <rect class="oam" x="280" y="325" width="205.52" height="10" rx="5"/>
+      <rect class="oam" x="554" y="325" width="222.33" height="10" rx="5"/>
+    </g>
+    <g>
+      <text class="system" x="28" y="368">OpenViking 0.5.2.1</text>
+      <text class="value" x="500" y="370">77.73%</text>
+      <text class="value" x="792" y="370">555/714</text>
+      <rect class="track" x="280" y="380" width="220" height="10" rx="5"/>
+      <rect class="track" x="554" y="380" width="238" height="10" rx="5"/>
+      <rect class="baseline" x="280" y="380" width="171.01" height="10" rx="5"/>
+      <rect class="baseline" x="554" y="380" width="185.00" height="10" rx="5"/>
+    </g>
+    <g>
+      <text class="system" x="28" y="423">Hindsight 1.2.0</text>
+      <text class="value" x="500" y="425">71.85%</text>
+      <text class="value" x="792" y="425">513/714</text>
+      <rect class="track" x="280" y="435" width="220" height="10" rx="5"/>
+      <rect class="track" x="554" y="435" width="238" height="10" rx="5"/>
+      <rect class="baseline" x="280" y="435" width="158.07" height="10" rx="5"/>
+      <rect class="baseline" x="554" y="435" width="171.00" height="10" rx="5"/>
+    </g>
+    <text class="note" x="28" y="478">In the original OAM run, median retrieval time was <tspan class="oam" font-weight="700">197.2 ms</tspan> and p95 was <tspan class="oam" font-weight="700">278.8 ms</tspan>.</text>
+  </g>
+
+  <g transform="translate(0 286)">
   <line class="divider" x1="28" y1="212" x2="792" y2="212"/>
 
   <text class="title" x="28" y="251">BEAM-10M</text>
@@ -130,5 +171,6 @@
     <rect class="track" x="554" y="846" width="238" height="10" rx="5"/>
     <rect class="baseline" x="280" y="846" width="164.52" height="10" rx="5"/>
     <rect class="baseline" x="554" y="846" width="186.97" height="10" rx="5"/>
+  </g>
   </g>
 </svg>

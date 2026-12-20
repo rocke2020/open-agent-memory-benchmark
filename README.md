@@ -8,7 +8,7 @@ Open Agent Memory Benchmark (OAMB) is the standalone evaluation repository for O
 
 ## OAM results
 
-![LongMemEval S, BEAM-10M, and LegalBench-RAG mini scores and mean context tokens, plus ViDoRe V3 Finance English PDF retrieval scores and 95th-percentile latency](docs/assets/memory-performance.svg)
+![LongMemEval S, BEAM-10M and LegalBench-RAG mini scores and context sizes, Chinese Chat Memory Benchmark 1.0 pass rates and retrieval times, and ViDoRe V3 Finance English PDF retrieval metrics](docs/assets/memory-performance.svg)
 
 **DeepSeek Flash** extracted memory facts for the LongMemEval S and BEAM-10M indexes. **MiniMax M3.1 Flash** answered and judged both OAM runs.
 
@@ -28,6 +28,10 @@ Both runs use the same 500 questions, fixed gold answers, and answer and categor
 Scores can vary when answer and judge models are rerun. Published results describe the recorded run.
 
 The 8k result comes from a benchmark adapter using retained OAM indexes. The native workflow below uses its own scoring templates. [Evaluation settings](eval_results/lme500-20261122/README.md#1-retrieval-and-scoring)
+
+### Chat Memory Benchmark 1.0 (Chinese)
+
+OAM scored **93.42% (667/714)** on questions about six simulated users’ Chinese conversations. On the same questions, OpenViking 0.5.2.1 scored **77.73%** and Hindsight 1.2.0 scored **71.85%**. DeepSeek Flash graded OAM’s answers. Codex provided the initial grades for the other two systems. [December 18 report](eval_results/chat-memory-20261218/README.md) · [Scoring method](eval_results/chat-memory-20261218/README.md#1-scoring-method) · [Per-question scores](eval_results/chat-memory-20261218/scores.csv)
 
 ### BEAM-10M
 
@@ -62,13 +66,14 @@ OAMB fixes questions, model roles, answer/judge policy, and comparison settings 
 | Dataset | Evaluation coverage | Execution workflow | Scoring |
 |---|---|---|---|
 | LongMemEval S, full LME-500 | 500 questions | Native OAM with [the LME-500 configuration](configs/oam-lme500.yml) | Category-specific correctness judgments |
+| Chat Memory Benchmark 1.0 (Chinese) | 714 questions across six user histories | [Recalculate the recorded results](eval_results/chat-memory-20261218/README.md#4-recompute-the-results) | Whole answers passed out of 714 |
 | BEAM-10M | 10 complete conversations, 200 questions across ten categories | Native OAM with [the BEAM-10M configuration](configs/oam-beam10m.yml) | Mean rubric-item score per question, then an equally weighted mean across questions |
 
 BEAM covers abstention, contradiction resolution, event ordering, information extraction, instruction following, knowledge updates, multi-session reasoning, preference following, summarization, and temporal reasoning. Its mean rubric score is separate from the fraction of questions scoring at least 0.5.
 
 Download LongMemEval S with `./scripts/download/longmemeval.sh`. Run `./scripts/download/beam10m.sh` to download the pinned official BEAM-10M Parquet shards and export `datasets/beam/10m.json` with the campaign's exact JSON serialization and SHA-256. Both helpers preserve existing mismatched files and reject them. Downloaded datasets remain outside Git; see [dataset provenance](DATASETS.md).
 
-Use the [native OAM guide](docs/native-oam.md) to prepare an isolated deployment and run either full dataset through `./precheck.sh --oam` followed by `./run.sh --oam`. Synthetic diagnostic configurations are available for both datasets. The saved [LME-500](eval_results/lme500-20261122/README.md) and [BEAM-10M](eval_results/beam10m-20261127/README.md) reports identify the settings used for the published scores.
+Use the [native OAM guide](docs/native-oam.md) to prepare an isolated deployment and run LME-500 or BEAM-10M through `./precheck.sh --oam` followed by `./run.sh --oam`. Synthetic diagnostic configurations are available for both datasets. The saved [LME-500](eval_results/lme500-20261122/README.md) and [BEAM-10M](eval_results/beam10m-20261127/README.md) reports identify the settings used for the published scores.
 
 ## Provider versions
 
@@ -130,6 +135,8 @@ Resume reuses completed answers and judgments and continues unfinished work. Com
 ## Acknowledgments
 
 Thank you to Vectorize's [Agent Memory Benchmark (AMB)](https://github.com/vectorize-io/agent-memory-benchmark) and its contributors for publishing their evaluation harness, methodology, prompts, and results. AMB was an important reference for OAMB's evaluation workflow and design. OAMB is independently implemented.
+
+We thank [Ornn8 and the Chat Memory Benchmark contributors](https://github.com/Ornn8/chat-memory-benchmark/tree/bf16944da69146644d87984f2772f1256a974354) for publishing the Chinese conversations, grading criteria and reference results.
 
 We also thank the [LongMemEval authors](https://github.com/xiaowu0162/LongMemEval) for the dataset and judge rubrics, and the [Hindsight](https://github.com/vectorize-io/hindsight), [Mem0](https://github.com/mem0ai/mem0), and [OpenViking](https://github.com/volcengine/OpenViking) communities for their open-source memory systems. Directly reused prompt materials retain their [source attribution and notices](prompt-packs/README.md).
 

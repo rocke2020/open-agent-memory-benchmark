@@ -8,9 +8,9 @@ Open Agent Memory Benchmark（OAMB）は、Open Agent Memory（OAM）の独立�
 
 ## OAM の評価結果
 
-![LongMemEval S、BEAM-10M、LegalBench-RAG mini のスコアと平均コンテキストトークン数、および ViDoRe V3 Finance English の PDF 検索スコアと検索時間の 95 パーセンタイル](docs/assets/memory-performance.svg)
+![LongMemEval S、BEAM-10M、LegalBench-RAG mini のスコアとコンテキスト量、中国語の Chat Memory Benchmark 1.0 の正答率と検索時間、ViDoRe V3 Finance English の PDF 検索指標](docs/assets/memory-performance.svg)
 
-両ベンチマークのインデックス構築時に **DeepSeek Flash** が記憶に残す事実を抽出し、**MiniMax M3.1 Flash** が両評価の回答と判定を行いました。
+LongMemEval S と BEAM-10M では、**DeepSeek Flash** がインデックス構築時に会話から事実を抽出し、**MiniMax M3.1 Flash** が回答と採点を担当しました。
 
 ### LongMemEval S
 
@@ -28,6 +28,10 @@ Open Agent Memory Benchmark（OAMB）は、Open Agent Memory（OAM）の独立�
 回答・判定モデルを再実行すると、スコアが変わることがあります。公開結果は記録された実行の結果です。
 
 8k の結果は保存済み OAM インデックスを使う評価用アダプターで得られました。下記のネイティブ実行手順は独自の採点テンプレートを使います。[評価設定](eval_results/lme500-20261122/README.md#1-retrieval-and-scoring)
+
+### Chat Memory Benchmark 1.0（中国語）
+
+架空のユーザー 6 人の中国語の会話に基づく 714 問で、OAM の正答率は **93.42%（667/714）** でした。同じ設問で OpenViking 0.5.2.1 は **77.73%**、Hindsight 1.2.0 は **71.85%** でした。OAM の回答は DeepSeek Flash が採点し、他の 2 システムには Codex による初回の採点結果を使用しました。 [12 月 18 日のレポート](eval_results/chat-memory-20261218/README.md) · [採点方法](eval_results/chat-memory-20261218/README.md#1-scoring-method) · [設問別の結果](eval_results/chat-memory-20261218/scores.csv)
 
 ### BEAM-10M
 
@@ -62,13 +66,14 @@ OAMB は、実行前に質問、モデルの役割、回答/判定ポリシー�
 | データセット | 評価対象 | 実行ワークフロー | 採点 |
 |---|---|---|---|
 | LongMemEval S、全 LME-500 | 500 問 | [LME-500 設定](configs/oam-lme500.yml)によるネイティブ OAM | 質問カテゴリー別の正誤判定 |
+| Chat Memory Benchmark 1.0（中国語） | ユーザー 6 人の会話履歴、714 問 | [公開結果を再集計する](eval_results/chat-memory-20261218/README.md#4-recompute-the-results) | 全要件を満たした回答数を 714 で割った正答率 |
 | BEAM-10M | 完全な 10 会話、10 カテゴリーの 200 問 | [BEAM-10M 設定](configs/oam-beam10m.yml)によるネイティブ OAM | 各質問のルーブリック項目を平均し、全質問を等しく重み付けして平均 |
 
 BEAM は、回答の差し控え、矛盾の解消、イベント順序、情報抽出、指示への準拠、知識更新、複数セッション推論、好みへの準拠、要約、時間推論を対象とします。平均ルーブリックスコアと、0.5 以上のスコアを得た質問の割合は異なる指標です。
 
 `./scripts/download/longmemeval.sh` で LongMemEval S をダウンロードします。`./scripts/download/beam10m.sh` は、固定された公式 BEAM-10M Parquet シャードをダウンロードし、評価時と同じ JSON シリアライズと SHA-256 で `datasets/beam/10m.json` をエクスポートします。両ヘルパーは、既存ファイルが一致しなければ保持したまま拒否します。ダウンロードしたデータセットは Git に含めません。[データセットの出典](DATASETS.md)を参照してください。
 
-[ネイティブ OAM ガイド](docs/native-oam.md)で隔離されたデプロイを準備し、`./precheck.sh --oam`、`./run.sh --oam` の順にいずれかの全データセットを実行します。両データセット用の合成診断設定もあります。[LME-500](eval_results/lme500-20261122/README.md) と [BEAM-10M](eval_results/beam10m-20261127/README.md) のレポートには公開スコアの測定に使用した設定を記載しています。
+[ネイティブ OAM ガイド](docs/native-oam.md)で隔離されたデプロイを準備し、`./precheck.sh --oam`、`./run.sh --oam` の順に LME-500 または BEAM-10M を実行します。両データセット用の合成診断設定もあります。[LME-500](eval_results/lme500-20261122/README.md) と [BEAM-10M](eval_results/beam10m-20261127/README.md) のレポートには公開スコアの測定に使用した設定を記載しています。
 
 ## プロバイダーのバージョン
 
@@ -130,6 +135,8 @@ LME 回答には [DeepSeek Flash max](configs/oam-lme500.yml) または [MiniMax
 ## 謝辞
 
 評価ハーネス、方法論、プロンプト、結果を公開した Vectorize の [Agent Memory Benchmark（AMB）](https://github.com/vectorize-io/agent-memory-benchmark)とそのコントリビューターに感謝します。AMB は OAMB の評価フローと設計における重要な参考資料です。OAMB は独立して実装されています。
+
+中国語の会話、採点基準、比較結果を公開した [Ornn8 と Chat Memory Benchmark のコントリビューター](https://github.com/Ornn8/chat-memory-benchmark/tree/bf16944da69146644d87984f2772f1256a974354) に感謝します。
 
 また、データセットと判定基準を提供した [LongMemEval の著者](https://github.com/xiaowu0162/LongMemEval)、およびオープンソースのメモリシステムを提供する [Hindsight](https://github.com/vectorize-io/hindsight)、[Mem0](https://github.com/mem0ai/mem0)、[OpenViking](https://github.com/volcengine/OpenViking) の各コミュニティにも感謝します。直接再利用したプロンプト素材には、[出典表記と通知](prompt-packs/README.md)を保持しています。
 

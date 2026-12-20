@@ -8,7 +8,7 @@ Open Agent Memory Benchmark（OAMB）是 Open Agent Memory（OAM）的独立评�
 
 ## OAM 评测结果
 
-![LongMemEval S、BEAM-10M 和 LegalBench-RAG mini 的得分与平均上下文 token 数，以及 ViDoRe V3 Finance English 的 PDF 检索得分与第 95 百分位延迟](docs/assets/memory-performance.svg)
+![LongMemEval S、BEAM-10M 和 LegalBench-RAG mini 的得分与上下文大小，中文 Chat Memory Benchmark 1.0 的整题通过率和检索耗时，以及 ViDoRe V3 Finance English 的 PDF 检索指标](docs/assets/memory-performance.svg)
 
 **DeepSeek Flash** 负责在 LongMemEval S 和 BEAM-10M 构建索引时提取记忆事实。**MiniMax M3.1 Flash** 负责两项评测的回答和评判。
 
@@ -28,6 +28,10 @@ Open Agent Memory Benchmark（OAMB）是 Open Agent Memory（OAM）的独立评�
 重新运行回答与评判模型时，评分可能变化；公布结果描述的是已记录的运行。
 
 8k 结果来自使用保留 OAM 索引的评测适配器。下文的原生工作流使用自己的评分模板。[评测设置](eval_results/lme500-20261122/README.md#1-retrieval-and-scoring)
+
+### Chat Memory Benchmark 1.0（中文）
+
+在基于 6 位模拟用户中文对话的 714 道题中，OAM 的整题通过率为 **93.42%（667/714）**。在同一组题目上，OpenViking 0.5.2.1 的通过率为 **77.73%**，Hindsight 1.2.0 为 **71.85%**。OAM 的回答由 DeepSeek Flash 评分，另外两个系统采用 Codex 初评结果。 [12 月 18 日报告](eval_results/chat-memory-20261218/README.md) · [计分方法](eval_results/chat-memory-20261218/README.md#1-scoring-method) · [逐题成绩](eval_results/chat-memory-20261218/scores.csv)
 
 ### BEAM-10M
 
@@ -62,13 +66,14 @@ OAMB 在执行前确定问题、模型角色、回答/评判策略和比较设�
 | 数据集 | 评测覆盖 | 执行工作流 | 评分 |
 |---|---|---|---|
 | LongMemEval S，完整 LME-500 | 500 题 | 原生 OAM，使用 [LME-500 配置](configs/oam-lme500.yml) | 按问题类别判定正确性 |
+| Chat Memory Benchmark 1.0（中文） | 6 位模拟用户，714 道题 | [复算已公布的结果](eval_results/chat-memory-20261218/README.md#4-recompute-the-results) | 整题通过数除以 714 |
 | BEAM-10M | 10 段完整对话，十种类别共 200 题 | 原生 OAM，使用 [BEAM-10M 配置](configs/oam-beam10m.yml) | 先计算每题评分项的均值，再对所有问题等权平均 |
 
 BEAM 覆盖拒答、矛盾消解、事件排序、信息提取、指令遵循、知识更新、多会话推理、偏好遵循、总结和时间推理。平均评分与得分至少为 0.5 的问题比例是两个不同指标。
 
 运行 `./scripts/download/longmemeval.sh` 下载 LongMemEval S。运行 `./scripts/download/beam10m.sh` 下载固定版本的官方 BEAM-10M Parquet 分片，并按评测使用的精确 JSON 序列化和 SHA-256 导出 `datasets/beam/10m.json`。两个工具都会保留并拒绝现有的不匹配文件。下载的数据集不进入 Git；参见[数据集来源](DATASETS.md)。
 
-使用[原生 OAM 指南](docs/native-oam.md)准备隔离部署，再依次执行 `./precheck.sh --oam` 和 `./run.sh --oam` 运行任一完整数据集。两个数据集均提供合成诊断配置。[LME-500](eval_results/lme500-20261122/README.md) 和 [BEAM-10M](eval_results/beam10m-20261127/README.md) 报告列出了公布成绩所用的设置。
+使用[原生 OAM 指南](docs/native-oam.md)准备隔离部署，再依次执行 `./precheck.sh --oam` 和 `./run.sh --oam` 运行 LME-500 或 BEAM-10M。两个数据集均提供合成诊断配置。[LME-500](eval_results/lme500-20261122/README.md) 和 [BEAM-10M](eval_results/beam10m-20261127/README.md) 报告列出了公布成绩所用的设置。
 
 ## 提供方版本
 
@@ -130,6 +135,8 @@ LME 回答可选择 [DeepSeek Flash max](configs/oam-lme500.yml) 或 [MiniMax M3
 ## 致谢
 
 感谢 Vectorize 的 [Agent Memory Benchmark（AMB）](https://github.com/vectorize-io/agent-memory-benchmark)及其贡献者公开评测工具、方法、提示词和结果。AMB 是 OAMB 评测流程和设计的重要参考；OAMB 为独立实现。
+
+感谢 [Ornn8 和 Chat Memory Benchmark 的贡献者](https://github.com/Ornn8/chat-memory-benchmark/tree/bf16944da69146644d87984f2772f1256a974354)公开中文对话、评分标准和对照结果。
 
 我们也感谢 [LongMemEval 作者](https://github.com/xiaowu0162/LongMemEval)提供数据集和评判标准，感谢 [Hindsight](https://github.com/vectorize-io/hindsight)、[Mem0](https://github.com/mem0ai/mem0) 和 [OpenViking](https://github.com/volcengine/OpenViking) 社区提供开源记忆系统。直接复用的提示词材料保留其[来源归属和声明](prompt-packs/README.md)。
 
